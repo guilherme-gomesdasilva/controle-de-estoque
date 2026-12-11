@@ -4,6 +4,7 @@ Aqui criamos o objeto FastAPI e registramos as rotas.
 Para rodar:  uvicorn app.main:app --reload
 """
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -12,15 +13,30 @@ from fastapi.staticfiles import StaticFiles
 
 from app.cabecalhos import registrar_cabecalhos_de_seguranca
 from app.config import obter_configuracoes
+from app.database import SessionLocal
+from app.demo import preencher_demonstracao
 from app.erros import tratar_erro_de_validacao
 from app.mesmo_site import registrar_protecao_contra_outros_sites
-from app.routers import auth, estoque, movimentacoes, produtos, relatorios, saude
+from app.routers import auth, demo, estoque, movimentacoes, produtos, relatorios, saude
 
 # Lê as configurações já na inicialização: se o .env estiver errado
 # (por exemplo, sem SECRET_KEY), o servidor nem sobe e mostra o motivo.
 obter_configuracoes()
 
+
+@asynccontextmanager
+async def ao_iniciar(_app: FastAPI):
+    """Roda uma vez quando o servidor sobe (antes do primeiro pedido)."""
+    # Site de demonstração: o banco temporário nasce vazio a cada início e
+    # recebe os dados de exemplo (veja app/demo.py).
+    if obter_configuracoes().modo_demo:
+        with SessionLocal() as sessao:
+            preencher_demonstracao(sessao)
+    yield
+
+
 app = FastAPI(
+    lifespan=ao_iniciar,
     title="Controle de Estoque",
     description="Controle de estoque para lojas de informática, celulares e assistência técnica.",
     version="0.1.0",
@@ -43,6 +59,7 @@ app.include_router(produtos.router)
 app.include_router(movimentacoes.router)
 app.include_router(estoque.router)
 app.include_router(relatorios.router)
+app.include_router(demo.router)
 
 
 # Qualquer outro endereço começando com /api/ não existe. Sem esta rota, ele

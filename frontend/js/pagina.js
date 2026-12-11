@@ -17,6 +17,11 @@ import { chamarApi, irParaLogin } from "./api.js";
  *   if (usuario) { ...resto da página... }
  */
 export async function iniciarPaginaProtegida() {
+  // As duas perguntas vão juntas ao servidor (uma não espera a outra).
+  const ehDemonstracao = chamarApi("/api/demo").then(
+    (resposta) => resposta.ativa,
+    () => false, // sem resposta: segue como site normal
+  );
   let usuario;
   try {
     usuario = await chamarApi("/api/auth/eu"); // sem login: vai para a tela de login
@@ -31,6 +36,17 @@ export async function iniciarPaginaProtegida() {
     elemento.textContent = usuario.nome; // textContent (e não innerHTML): o texto nunca vira HTML
   }
   document.querySelector("#botao-sair")?.addEventListener("click", sair);
+  // A faixa entra ANTES de a página aparecer: assim nada "pula" na tela.
+  // Mas a página não fica presa esperando: se a resposta demorar mais que
+  // 1,5 s, ela aparece e a faixa entra quando a resposta chegar.
+  const aindaSemResposta = Symbol("ainda sem resposta");
+  const limite = new Promise((resolver) => setTimeout(() => resolver(aindaSemResposta), 1500));
+  const resposta = await Promise.race([ehDemonstracao, limite]);
+  if (resposta === aindaSemResposta) {
+    ehDemonstracao.then((ativa) => ativa && mostrarFaixaDaDemonstracao());
+  } else if (resposta) {
+    mostrarFaixaDaDemonstracao();
+  }
   for (const elemento of document.querySelectorAll("[data-so-com-login]")) {
     elemento.hidden = false;
   }
@@ -85,6 +101,16 @@ async function sair(evento) {
     mostrarErroDaPagina(`Não foi possível sair. ${erro.message}`);
     botao.disabled = false;
   }
+}
+
+/** Aviso, no alto do conteúdo, de que este site é a demonstração. */
+function mostrarFaixaDaDemonstracao() {
+  const faixa = document.createElement("p");
+  faixa.className = "faixa-demonstracao";
+  faixa.textContent =
+    "Demonstração com dados de exemplo: fique à vontade para testar. " +
+    "Tudo volta ao início sozinho depois de um tempo sem uso.";
+  document.querySelector("main")?.prepend(faixa);
 }
 
 /** Erro geral da página (ex.: servidor fora do ar), no aviso #aviso-da-pagina. */

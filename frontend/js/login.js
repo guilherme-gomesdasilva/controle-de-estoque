@@ -8,8 +8,19 @@ const campoSenha = document.querySelector("#senha");
 const botaoMostrarSenha = document.querySelector("#mostrar-senha");
 const botaoEntrar = document.querySelector("#botao-entrar");
 const aviso = document.querySelector("#aviso");
+const secaoDemonstracao = document.querySelector("#demonstracao");
+const botaoVisitante = document.querySelector("#botao-visitante");
+const avisoDemonstracao = document.querySelector("#aviso-demonstracao");
 
 let jaEnviou = false;
+let entrando = false; // um login (com senha ou de visitante) em andamento
+
+/** Bloqueia (ou libera) os dois jeitos de entrar: nunca dois logins ao mesmo tempo. */
+function bloquearEntradas(bloquear) {
+  entrando = bloquear;
+  botaoEntrar.disabled = bloquear;
+  botaoVisitante.disabled = bloquear;
+}
 
 // Quem já está logado não precisa ver o login: vai direto para o destino.
 // (Se a pessoa já clicou em Entrar, deixa o envio decidir.)
@@ -23,9 +34,12 @@ chamarApi("/api/auth/eu", { irParaLoginSe401: false })
 
 formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault(); // quem envia é o JavaScript, em JSON
+  if (entrando) {
+    return; // já há um login em andamento (ex.: Enter apertado duas vezes)
+  }
   jaEnviou = true;
   mostrarMensagem(aviso, "");
-  botaoEntrar.disabled = true; // evita enviar duas vezes com clique duplo
+  bloquearEntradas(true);
 
   const dados = Object.fromEntries(new FormData(formulario));
   try {
@@ -34,9 +48,35 @@ formulario.addEventListener("submit", async (evento) => {
     location.replace(destinoDepoisDoLogin());
   } catch (erro) {
     mostrarMensagem(aviso, erro.message);
+    bloquearEntradas(false);
+    jaEnviou = false; // não entrou: volta a valer o "já está logado? vai direto"
     campoSenha.focus();
     campoSenha.select(); // facilita digitar a senha de novo
-    botaoEntrar.disabled = false;
+  }
+});
+
+// Site de demonstração: mostra a entrada de visitante (sem senha).
+chamarApi("/api/demo", { irParaLoginSe401: false })
+  .then(({ ativa }) => {
+    secaoDemonstracao.hidden = !ativa;
+  })
+  .catch(() => {}); // sem resposta: fica só o login normal
+
+botaoVisitante.addEventListener("click", async () => {
+  if (entrando) {
+    return;
+  }
+  jaEnviou = true;
+  mostrarMensagem(avisoDemonstracao, "");
+  bloquearEntradas(true);
+  try {
+    await chamarApi("/api/demo/entrar", { metodo: "POST", irParaLoginSe401: false });
+    location.replace(destinoDepoisDoLogin());
+  } catch (erro) {
+    mostrarMensagem(avisoDemonstracao, erro.message);
+    bloquearEntradas(false);
+    jaEnviou = false;
+    botaoVisitante.focus(); // o foco se perdeu quando o botão foi desativado
   }
 });
 

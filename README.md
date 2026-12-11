@@ -217,6 +217,37 @@ No plano gratuito, o Render "dorme" depois de 15 minutos sem acessos (o
 primeiro acesso seguinte demora cerca de 1 minuto), e o Supabase pausa o
 projeto depois de 7 dias sem uso (reative pelo painel).
 
+### Demonstração
+
+O mesmo `render.yaml` cria um segundo serviço, `controle-de-estoque-demo`,
+aberto a qualquer pessoa pelo botão **Entrar como visitante** (sem senha).
+Ele é separado do sistema de verdade:
+
+- usa `MODO_DEMO=true` e um banco SQLite num arquivo temporário (`/tmp`), nunca
+  o Supabase (com `MODO_DEMO` ligado, o sistema se recusa a usar outro banco);
+- ao iniciar com o banco vazio, coloca dados de exemplo: 10 produtos e as
+  movimentações dos últimos dias, registradas pelas mesmas regras do sistema;
+- quando o servidor dorme e acorda, o arquivo temporário some e tudo
+  recomeça, sem apagar nada à força (movimentações nunca são apagadas);
+- tem a própria `SECRET_KEY`, e o login diz para qual site vale: um login da
+  demonstração nunca vale no sistema de verdade.
+
+Para ver a demonstração no seu computador (num banco à parte, `demo.db`), abra
+uma **janela nova** do PowerShell na pasta do projeto, com o ambiente virtual
+ativado. As variáveis valem só nessa janela: ao fechá-la, tudo volta ao normal.
+
+```powershell
+$env:MODO_DEMO = "true"; $env:DATABASE_URL = "sqlite:///./demo.db"
+alembic upgrade head
+uvicorn app.main:app
+```
+
+Atenção ao plano gratuito: as **750 horas por mês** do Render são somadas entre
+todos os serviços. Os dois dormem sem uso, então isso costuma sobrar. Mas, se
+algo mantiver a demonstração acordada o tempo todo (robôs acessando o link,
+por exemplo), as horas podem acabar, e o Render suspende **os dois** serviços
+até o mês seguinte. O consumo aparece no painel do Render (*Billing*).
+
 ## Estrutura
 
 ```
@@ -226,6 +257,7 @@ app/
   models/     tabelas do banco (SQLAlchemy)
   schemas/    formato de entrada e saída da API (Pydantic)
   scripts/    criar_usuario
+  demo.py     dados de exemplo do site de demonstração
 alembic/      migrações do banco
 frontend/     páginas HTML, CSS e um arquivo JavaScript por tela
 tests/        testes (pytest)
@@ -233,7 +265,7 @@ tests/        testes (pytest)
 .github/      integração contínua (GitHub Actions)
 docs/         capturas de tela usadas neste README
 Dockerfile    como montar o sistema para produção
-render.yaml   descrição do serviço no Render
+render.yaml   descrição dos serviços no Render (sistema e demonstração)
 ```
 
 ## Decisões do projeto

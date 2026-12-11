@@ -5,14 +5,15 @@ de prioridade). Assim, o mesmo código roda no seu computador (SQLite) e em
 produção (PostgreSQL), mudando só a configuração, nunca o código.
 
 São duas classes:
-- `ConfiguracoesBanco`: só o necessário para falar com o banco. É o que o
-  Alembic (migrações) usa, e ele não precisa da SECRET_KEY.
+- `ConfiguracoesBanco`: só o necessário para falar com o banco (e o modo
+  demonstração, que depende do banco). É o que o Alembic (migrações) usa, e
+  ele não precisa da SECRET_KEY.
 - `Configuracoes`: tudo o que a aplicação web precisa (banco + SECRET_KEY).
 """
 
 from functools import lru_cache
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 TAMANHO_MINIMO_SECRET_KEY = 32
@@ -31,6 +32,25 @@ class ConfiguracoesBanco(BaseSettings):
 
     # Endereço do banco. Padrão: um arquivo SQLite na pasta do projeto.
     database_url: str = "sqlite:///./estoque.db"
+
+    # Site de demonstração (MODO_DEMO=true): o banco vazio recebe dados de
+    # exemplo e a tela de login ganha o botão "Entrar como visitante".
+    # Veja app/demo.py. Desligado por padrão; no site de verdade, nunca ligue.
+    modo_demo: bool = False
+
+    @model_validator(mode="after")
+    def demo_so_com_sqlite(self) -> "ConfiguracoesBanco":
+        # Trava de segurança: a demonstração abre o sistema para qualquer
+        # visitante. Com SQLite (um arquivo temporário no servidor da
+        # demonstração), ela nunca encosta no banco de verdade (PostgreSQL).
+        # Fica nesta classe porque as migrações (Alembic) também a leem: com a
+        # configuração errada, nem as migrações chegam a rodar no banco real.
+        if self.modo_demo and not self.database_url.startswith("sqlite"):
+            raise ValueError(
+                "MODO_DEMO só funciona com um banco SQLite (DATABASE_URL começando com "
+                "sqlite:), para a demonstração nunca usar o banco de verdade."
+            )
+        return self
 
 
 class Configuracoes(ConfiguracoesBanco):

@@ -1,4 +1,6 @@
-# Descrição do serviço para o Render ("Blueprint").
+# Descrição dos serviços para o Render ("Blueprint"): o sistema de verdade e
+# a demonstração aberta ao público. Os dois usam o mesmo código e o mesmo
+# Dockerfile; mudam só as variáveis de ambiente.
 # No painel do Render: New > Blueprint > escolher este repositório.
 # Referência: https://render.com/docs/blueprint-spec
 
@@ -24,5 +26,29 @@ services:
       - key: SECRET_KEY
         generateValue: true
       # Cookie de login só por HTTPS (o Render já serve tudo em HTTPS).
+      - key: COOKIE_SEGURO
+        value: "true"
+
+  # Demonstração: qualquer pessoa entra como visitante (veja app/demo.py).
+  - type: web
+    name: controle-de-estoque-demo
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    healthCheckPath: /saude
+    autoDeployTrigger: checksPass
+    envVars:
+      # Banco SQLite num arquivo temporário (/tmp), separado do banco de
+      # verdade. Cada vez que o servidor reinicia (no plano grátis, ele dorme
+      # sem uso e acorda no próximo acesso), o arquivo some e a demonstração
+      # recomeça com os dados de exemplo.
+      - key: DATABASE_URL
+        value: sqlite:////tmp/demo.db
+      - key: MODO_DEMO
+        value: "true"
+      # Chave própria, diferente da do sistema de verdade.
+      - key: SECRET_KEY
+        generateValue: true
       - key: COOKIE_SEGURO
         value: "true"

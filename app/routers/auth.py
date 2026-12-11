@@ -22,6 +22,12 @@ def login(dados: LoginEntrada, response: Response, sessao: Session = Depends(get
     except LoginRecusado as erro:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(erro)) from None
 
+    gravar_cookie_de_sessao(response, usuario)
+    return UsuarioSaida.model_validate(usuario)
+
+
+def gravar_cookie_de_sessao(response: Response, usuario: Usuario) -> None:
+    """Deixa o usuário logado (usado também pela entrada de visitante da demonstração)."""
     response.set_cookie(
         key=NOME_COOKIE_SESSAO,
         value=criar_token_sessao(usuario.id),
@@ -30,7 +36,6 @@ def login(dados: LoginEntrada, response: Response, sessao: Session = Depends(get
         samesite="strict",  # o navegador não envia o cookie em pedidos vindos de outros sites
         secure=obter_configuracoes().cookie_seguro,  # só por HTTPS
     )
-    return UsuarioSaida.model_validate(usuario)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

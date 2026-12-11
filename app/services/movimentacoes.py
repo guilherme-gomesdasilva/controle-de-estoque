@@ -11,7 +11,7 @@ qualquer erro. Por isso, chame-a com uma sessão SEM alterações pendentes: ela
 seriam confirmadas (ou descartadas) junto com a movimentação.
 """
 
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
@@ -55,6 +55,8 @@ def registrar_movimentacao(
     motivo_perda: MotivoPerda | None = None,
     observacao: str | None = None,
     movimentacao_corrigida_id: int | None = None,
+    *,
+    criado_em: datetime | None = None,
 ) -> Movimentacao:
     """Registra uma movimentação e atualiza o estoque do produto.
 
@@ -62,6 +64,10 @@ def registrar_movimentacao(
     - entrada, saída e perda: informe a quantidade POSITIVA (ex.: 3);
       o sinal é aplicado aqui (saída de 3 vira -3).
     - ajuste: informe com sinal: +3 para aumentar, -3 para diminuir.
+
+    criado_em: só para os dados de exemplo da demonstração (app/demo.py), que
+    precisam de datas nos dias anteriores. A API nunca passa este valor (o
+    pedido não tem esse campo): lá, o momento é sempre o do servidor.
     """
     tipo = _converter(TipoMovimentacao, tipo, "Tipo inválido: use entrada, saida, perda ou ajuste.")
     if motivo_perda is not None:
@@ -96,6 +102,8 @@ def registrar_movimentacao(
             estoque_apos=novo_estoque,
             usuario_id=usuario.id,
         )
+        if criado_em is not None:
+            movimentacao.criado_em = criado_em
         sessao.add(movimentacao)
         sessao.commit()  # grava a movimentação e o novo estoque juntos
     except Exception:

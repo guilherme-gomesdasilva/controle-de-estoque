@@ -57,14 +57,30 @@ def navegador() -> Iterator[Browser]:
         browser.close()
 
 
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "demonstracao: o servidor do teste roda como site de demonstração (MODO_DEMO=true)"
+    )
+    config.addinivalue_line(
+        "markers", "aceita_erro_http(codigo): o teste provoca de propósito uma resposta com este código"
+    )
+
+
 @pytest.fixture
-def servidor(navegador, tmp_path) -> Iterator[Servidor]:
-    """Banco novo (com as migrações e a usuária "ana") e um servidor só deste teste."""
+def servidor(navegador, tmp_path, request) -> Iterator[Servidor]:
+    """Banco novo (com as migrações e a usuária "ana") e um servidor só deste teste.
+
+    Com @pytest.mark.demonstracao, o servidor roda como site de demonstração:
+    o banco começa vazio (sem a "ana") e o próprio servidor coloca os dados de
+    exemplo ao iniciar.
+    """
+    demonstracao = request.node.get_closest_marker("demonstracao") is not None
     url_do_banco = f"sqlite:///{(tmp_path / 'estoque.db').as_posix()}"
     command.upgrade(criar_config_alembic(url_do_banco), "head")
     engine = criar_engine(url_do_banco)
-    with Session(engine) as sessao:
-        criar_usuario(sessao, USUARIA, NOME_DA_USUARIA, SENHA)
+    if not demonstracao:
+        with Session(engine) as sessao:
+            criar_usuario(sessao, USUARIA, NOME_DA_USUARIA, SENHA)
 
     porta = _porta_livre()
     ambiente = {
@@ -73,6 +89,7 @@ def servidor(navegador, tmp_path) -> Iterator[Servidor]:
         "SECRET_KEY": "chave-dos-testes-no-navegador-com-mais-de-32-caracteres",
         # Chromium e Edge aceitam o cookie "Secure" em http://localhost.
         "COOKIE_SEGURO": "true",
+        "MODO_DEMO": "true" if demonstracao else "false",
     }
     url = f"http://localhost:{porta}"
     # "with" e "finally" garantem que o log, o servidor e o banco são fechados
@@ -101,7 +118,7 @@ def servidor(navegador, tmp_path) -> Iterator[Servidor]:
 
 
 @pytest.fixture
-def pagina(navegador, servidor) -> Iterator[Page]:
+def pagina(navegador, servidor, request) -> Iterator[Page]:
     """Aba nova (sem cookies de outros testes), em tamanho de computador.
 
     No fim, o teste falha se apareceu algum erro de JavaScript ou de CSP no
@@ -113,12 +130,17 @@ def pagina(navegador, servidor) -> Iterator[Page]:
     aba = contexto.new_page()
     aba.set_default_timeout(ESPERA_PADRAO)
     expect.set_options(timeout=ESPERA_PADRAO)
+    # Códigos de erro que só ESTE teste provoca (@pytest.mark.aceita_erro_http).
+    marcador = request.node.get_closest_marker("aceita_erro_http")
+    erro_aceito = f"the server responded with a status of {marcador.args[0]} " if marcador else None
     erros = []
     aba.on("pageerror", lambda erro: erros.append(str(erro)))
     aba.on(
         "console",
         lambda msg: erros.append(msg.text)
-        if msg.type == "error" and not ERROS_ESPERADOS.match(msg.text)
+        if msg.type == "error"
+        and not ERROS_ESPERADOS.match(msg.text)
+        and not (erro_aceito and erro_aceito in msg.text)
         else None,
     )
     yield aba

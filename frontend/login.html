@@ -37,6 +37,15 @@
       <button id="botao-entrar" class="botao" type="submit">Entrar</button>
     </form>
 
+    <!-- Só no site de demonstração: o JavaScript mostra esta parte quando a
+         API diz que este site é a demonstração (GET /api/demo). -->
+    <section id="demonstracao" class="demonstracao" aria-labelledby="titulo-demonstracao" hidden>
+      <h2 id="titulo-demonstracao">Só quer conhecer o sistema?</h2>
+      <p>Esta é uma demonstração com dados de exemplo. Entre sem cadastro e fique à vontade para testar.</p>
+      <p id="aviso-demonstracao" class="aviso aviso-erro" role="alert"></p>
+      <button id="botao-visitante" class="botao botao-secundario" type="button">Entrar como visitante</button>
+    </section>
+
     <p class="dica">Esqueceu a senha? Peça para quem administra o sistema criar uma nova.</p>
   </main>
 </body>
