@@ -9,12 +9,14 @@ simples de ler e de rodar.
 
 > **Status:** versão 1 concluída: todas as telas e regras prontas e testadas.
 
-**No ar:** https://controle-de-estoque-9fy0.onrender.com
+**Experimente:** https://controle-de-estoque-demo.onrender.com: clique em
+**Entrar como visitante** (sem cadastro). É uma [demonstração](#demonstração)
+com dados de exemplo; fique à vontade para testar, tudo volta ao início sozinho.
 
-O acesso pede login (não há cadastro público): para conhecer as telas, veja
-as capturas abaixo ou [rode no seu computador](#como-rodar-windows--powershell).
 O servidor gratuito "dorme" sem uso, então o primeiro acesso pode levar cerca
-de 1 minuto.
+de 1 minuto. O sistema de verdade fica em
+https://controle-de-estoque-9fy0.onrender.com e pede login (não há cadastro
+público).
 
 ![Tela de estoque, com os produtos a repor no topo](docs/capturas/estoque.png)
 
