@@ -104,6 +104,19 @@ def test_enter_num_campo_salva_e_o_nome_aparece_como_texto(tela: Page):
     expect(tela.locator("#aviso-de-sucesso")).to_contain_text("cadastrado")
 
 
+def test_etiqueta_abaixo_do_minimo_tem_espaco_depois_do_numero(tela: Page, servidor):
+    criar_produto(servidor)  # estoque 0, mínimo 5
+    tela.reload()
+    etiqueta = tela.locator("#linhas .etiqueta-alerta")
+
+    expect(etiqueta).to_have_text("abaixo do mínimo (5)")
+    assert etiqueta.evaluate("(e) => getComputedStyle(e).marginInlineStart") != "0px"
+
+    tela.set_viewport_size({"width": 390, "height": 800})  # no celular (cartões) também
+    expect(tela.locator("thead")).to_be_hidden()
+    assert etiqueta.evaluate("(e) => getComputedStyle(e).marginInlineStart") != "0px"
+
+
 def test_codigo_repetido_avisa_e_cancelar_fecha_sem_salvar(tela: Page, servidor):
     criar_produto(servidor)
     tela.reload()

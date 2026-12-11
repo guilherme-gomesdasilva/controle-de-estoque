@@ -74,7 +74,9 @@ function linhaDoProduto(produto) {
   nome.scope = "row";
   nome.append(texto("span", produto.nome), texto("span", produto.codigo_interno, "detalhe"));
 
-  const estoque = celula("Estoque", String(produto.estoque_atual));
+  // O número vai num <span>: como texto solto, a etiqueta ao lado ficaria
+  // "logo depois" do rótulo do celular e perderia o espaço (veja o CSS).
+  const estoque = celula("Estoque", texto("span", String(produto.estoque_atual)));
   // Desativados não entram nos alertas de reposição, então não ganham a etiqueta.
   if (produto.ativo && produto.abaixo_do_minimo) {
     estoque.append(texto("span", `abaixo do mínimo (${produto.estoque_minimo})`, "etiqueta etiqueta-alerta"));

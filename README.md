@@ -7,8 +7,9 @@ Sistema web de controle de estoque para pequenas lojas de **informática,
 celulares e assistência técnica**. Projeto de portfólio, feito para ser
 simples de ler e de rodar.
 
-> **Status:** as telas e as regras da versão 1 estão prontas e testadas.
-> As capturas de tela entram em breve.
+> **Status:** versão 1 concluída: todas as telas e regras prontas e testadas.
+
+![Tela de estoque, com os produtos a repor no topo](docs/capturas/estoque.png)
 
 ## O que o sistema faz
 
@@ -25,16 +26,42 @@ simples de ler e de rodar.
 
 ### Telas
 
-| Tela | O que tem |
-|---|---|
-| Login | Entrada com usuário e senha |
-| Produtos | Lista com busca e filtro, cadastro e edição |
-| Movimentações | Registro com busca por nome, código ou código de barras (funciona com leitor de código de barras) e as últimas movimentações |
-| Estoque | O que repor (zerados primeiro) e o estoque de todos os produtos |
-| Histórico | Movimentações com filtros e páginas; os filtros ficam no endereço da página |
-| Relatório | Escolha do mês e download da planilha |
+As capturas usam dados de exemplo (uma loja fictícia, com movimentações ao
+longo de dezembro).
 
-As telas funcionam no computador e no celular.
+**Login.** Usuário e senha; a mensagem de erro não diz qual dos dois está errado.
+
+<img src="docs/capturas/login.png" alt="Tela de login com a mensagem Usuário ou senha incorretos" width="360">
+
+**Produtos.** Lista com busca e filtro por categoria; o que está abaixo do
+mínimo ganha uma etiqueta. Cadastro e edição numa janela, com os valores em reais.
+
+![Lista de produtos com preço, estoque e situação](docs/capturas/produtos.png)
+![Janela de edição de um produto](docs/capturas/produto-edicao.png)
+
+**Movimentações.** Busca por nome, código interno ou código de barras (funciona
+com leitor de código de barras). Os campos mudam conforme o tipo: a perda pede
+o motivo, e o ajuste pede uma explicação.
+
+![Registro de uma perda por quebra](docs/capturas/movimentacoes.png)
+
+**Estoque.** O que precisa ser reposto (zerados primeiro, com quanto comprar)
+e a situação de todos os produtos ativos. A imagem do topo desta página é esta tela.
+
+**Histórico.** Todas as movimentações, com filtros por período, produto e tipo,
+e páginas. Os filtros ficam no endereço, então dá para salvar ou compartilhar
+uma busca.
+
+![Histórico de movimentações](docs/capturas/historico.png)
+
+**Relatório do mês.** Escolha do mês e download da planilha do Excel, com três
+abas: resumo por produto, todas as movimentações e perdas por motivo.
+
+![Tela do relatório mensal com o aviso de download iniciado](docs/capturas/relatorio.png)
+
+**No celular.** Todas as telas se adaptam: as tabelas viram cartões.
+
+<img src="docs/capturas/estoque-celular.png" alt="Tela de estoque no celular, com cada produto num cartão" width="300">
 
 ## Tecnologias
 
@@ -117,7 +144,8 @@ $env:TESTE_DATABASE_URL = "postgresql+psycopg://estoque:senha-so-de-teste@127.0.
 pytest -v
 ```
 
-> Os testes **apagam e recriam** o banco indicado em `TESTE_DATABASE_URL`.
+> Os testes **apagam tudo o que está no esquema `public`** do banco indicado em
+> `TESTE_DATABASE_URL` e recriam as tabelas. Use um banco só para testes.
 > Por segurança, eles só aceitam bancos cujo nome termina em `_teste`.
 > Para remover o container depois: `docker rm -f estoque-pg-teste`.
 
@@ -164,6 +192,7 @@ frontend/     páginas HTML, CSS e um arquivo JavaScript por tela
 tests/        testes (pytest)
   navegador/  testes das telas num navegador de verdade (Playwright)
 .github/      integração contínua (GitHub Actions)
+docs/         capturas de tela usadas neste README
 ```
 
 ## Decisões do projeto
