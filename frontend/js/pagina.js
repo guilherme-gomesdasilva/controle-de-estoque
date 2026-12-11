@@ -37,6 +37,34 @@ export async function iniciarPaginaProtegida() {
   return usuario;
 }
 
+// Menu: no celular, a lista de telas é um popover (abre pelo botão "Menu");
+// em tela larga, fica sempre à mostra na barra lateral e deixa de ser
+// popover. O CSS cuida da aparência; aqui só acertamos o atributo, para que
+// leitores de tela e o teclado tratem a lista do jeito certo em cada caso.
+// A largura é a mesma do @media da barra lateral em estilo.css.
+const telaLarga = matchMedia("(min-width: 64rem)");
+
+function ajustarMenu() {
+  const lista = document.querySelector("#lista-menu");
+  if (!lista) {
+    return; // página sem menu (login)
+  }
+  if (telaLarga.matches) {
+    lista.removeAttribute("popover");
+  } else {
+    // A janela estreitou com o foco do teclado num link do menu: a lista vai
+    // se fechar, então o foco passa para o botão "Menu" em vez de se perder.
+    const focoNoMenu = lista.contains(document.activeElement);
+    lista.setAttribute("popover", "auto");
+    if (focoNoMenu) {
+      document.querySelector(".botao-menu").focus();
+    }
+  }
+}
+
+ajustarMenu();
+telaLarga.addEventListener("change", ajustarMenu);
+
 // Ao voltar para esta página pelo botão "Voltar" do navegador, ela pode vir
 // da memória, exatamente como estava (inclusive depois de Sair). Recarregar
 // faz o login ser conferido de novo.

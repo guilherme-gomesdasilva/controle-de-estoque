@@ -70,9 +70,11 @@ abas: resumo por produto, todas as movimentações e perdas por motivo.
 
 ![Tela do relatório mensal com o aviso de download iniciado](docs/capturas/relatorio.png)
 
-**No celular.** Todas as telas se adaptam: as tabelas viram cartões.
+**No celular.** Todas as telas se adaptam: as tabelas viram cartões e o menu
+lateral vira um botão "Menu" no topo.
 
 <img src="docs/capturas/estoque-celular.png" alt="Tela de estoque no celular, com cada produto num cartão" width="300">
+<img src="docs/capturas/menu-celular.png" alt="Menu aberto no celular, com a lista de telas e a atual destacada" width="300">
 
 ## Tecnologias
 
