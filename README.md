@@ -88,8 +88,8 @@ cd controle-de-estoque
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Instalar as dependências
-pip install -r requirements.txt
+# 2. Instalar as dependências (do sistema e dos testes)
+pip install -r requirements-dev.txt
 
 # 3. Criar o arquivo de configuração a partir do modelo
 Copy-Item .env.example .env
@@ -171,12 +171,38 @@ pytest tests/navegador -v
 O GitHub Actions (`.github/workflows/testes.yml`) roda as três frentes a cada
 push: SQLite, PostgreSQL e navegador.
 
-## Produção (Supabase)
+## Produção (Render + Supabase)
 
-Basta apontar o `DATABASE_URL` para o PostgreSQL do Supabase e rodar
-`alembic upgrade head`. O passo a passo para montar o endereço está
-comentado no `.env.example`. Em produção, mantenha `COOKIE_SEGURO=true` (o
-cookie de login só trafega por HTTPS).
+O sistema roda no [Render](https://render.com) (servidor, a partir do
+`Dockerfile`) com o banco PostgreSQL no [Supabase](https://supabase.com),
+ambos no plano gratuito e na região leste dos EUA.
+
+1. **Supabase:** crie um projeto (região *East US*). Em **Connect**, copie a
+   *Session pooler* e monte o `DATABASE_URL` como explicado no `.env.example`.
+2. **Render:** *New > Blueprint* e escolha este repositório. O `render.yaml`
+   já descreve o serviço; o Render pede só o `DATABASE_URL` e gera sozinho o
+   `SECRET_KEY`.
+3. **Primeiro usuário:** no seu computador, aponte para o banco de produção só
+   nesta janela do terminal e rode o script. O endereço é pedido sem aparecer
+   na tela (ele contém a senha do banco e, digitado direto no comando, ficaria
+   gravado no histórico do PowerShell). Precisa do PowerShell 7 (`pwsh`):
+
+   ```powershell
+   $env:DATABASE_URL = Read-Host "Cole o DATABASE_URL do Supabase" -MaskInput
+   try { python -m app.scripts.criar_usuario }
+   finally { Remove-Item Env:DATABASE_URL }   # volta para o banco local
+   ```
+
+Como funciona:
+
+- a cada push na `main`, o Render só publica depois que os testes do GitHub
+  Actions passam (`autoDeployTrigger: checksPass`);
+- ao iniciar, o servidor aplica as migrações pendentes (`alembic upgrade head`);
+- o Render confere a saúde do sistema em `/saude`.
+
+No plano gratuito, o Render "dorme" depois de 15 minutos sem acessos (o
+primeiro acesso seguinte demora cerca de 1 minuto), e o Supabase pausa o
+projeto depois de 7 dias sem uso (reative pelo painel).
 
 ## Estrutura
 
@@ -193,6 +219,8 @@ tests/        testes (pytest)
   navegador/  testes das telas num navegador de verdade (Playwright)
 .github/      integração contínua (GitHub Actions)
 docs/         capturas de tela usadas neste README
+Dockerfile    como montar o sistema para produção
+render.yaml   descrição do serviço no Render
 ```
 
 ## Decisões do projeto

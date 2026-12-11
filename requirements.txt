@@ -1,5 +1,6 @@
-# Dependências do projeto, com versões fixas (==) para que todo mundo
-# instale exatamente as mesmas versões.
+# Dependências para RODAR o sistema (é o que vai para produção), com versões
+# fixas (==) para que todo mundo instale exatamente as mesmas versões.
+# As ferramentas de teste ficam em requirements-dev.txt.
 # Cada tarefa nova adiciona aqui só o que passar a usar.
 
 # --- Aplicação ---
@@ -14,8 +15,3 @@ pyjwt==2.15.1              # token de sessão assinado (JWT)
 openpyxl==3.1.5            # gera o relatório do mês em Excel (.xlsx)
 tzdata==2026.6             # tabela de fusos horários (o Windows não traz uma para o Python)
 uvicorn[standard]==0.56.0  # servidor que roda a aplicação
-
-# --- Testes ---
-pytest==9.2.0              # roda os testes
-httpx2==2.18.1             # usado pelo TestClient do FastAPI (substitui o antigo "httpx")
-playwright==1.66.0         # testes no navegador (tests/navegador/); o navegador em si se instala à parte

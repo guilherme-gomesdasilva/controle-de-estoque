@@ -1,0 +1,28 @@
+# Descrição do serviço para o Render ("Blueprint").
+# No painel do Render: New > Blueprint > escolher este repositório.
+# Referência: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: controle-de-estoque
+    runtime: docker # monta a imagem a partir do Dockerfile
+    plan: free
+    # Mesma região do banco no Supabase (leste dos EUA): o servidor conversa
+    # com o banco várias vezes em cada página, então perto é bem mais rápido.
+    # Não dá para mudar depois de criado.
+    region: virginia
+    branch: main
+    healthCheckPath: /saude
+    # Publica só quando os testes do GitHub Actions passarem.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Endereço do PostgreSQL do Supabase. Você cola no painel do Render na
+      # criação; ele nunca fica no código (veja o .env.example).
+      - key: DATABASE_URL
+        sync: false
+      # O Render gera uma chave aleatória (256 bits) e a guarda só no painel.
+      - key: SECRET_KEY
+        generateValue: true
+      # Cookie de login só por HTTPS (o Render já serve tudo em HTTPS).
+      - key: COOKIE_SEGURO
+        value: "true"

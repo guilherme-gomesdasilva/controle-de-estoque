@@ -1,0 +1,17 @@
+# O que NUNCA entra na imagem Docker (nem é enviado para montá-la).
+# Segredos e bancos locais ficam de fora por segurança; o resto, para a
+# imagem ficar pequena.
+**/.env
+**/.env.*
+**/*.db
+**/*.sqlite3
+.venv/
+.git/
+.github/
+tests/
+docs/
+**/__pycache__/
+**/.pytest_cache/
+*.xlsx
+.vscode/
+.idea/

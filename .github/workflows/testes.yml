@@ -34,7 +34,7 @@ jobs:
           cache: pip # guarda os pacotes baixados entre uma rodada e outra
 
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Rodar os testes
         run: pytest -v
@@ -76,7 +76,7 @@ jobs:
           cache: pip
 
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       - name: Rodar os testes
         run: pytest -v
@@ -94,7 +94,7 @@ jobs:
           cache: pip
 
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       # O navegador não vem pelo pip: o Playwright baixa um Chromium próprio,
       # e --with-deps instala as bibliotecas do Linux de que ele precisa.

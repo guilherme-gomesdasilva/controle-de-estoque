@@ -65,8 +65,13 @@ sistema e funcionamento offline.
 - Mudança no banco **sempre** por migração Alembic, nunca à mão. Revise todo
   arquivo gerado (veja `alembic/README`); em especial, padrão de booleano é
   `sa.true()`/`sa.false()`, nunca `sa.text('1')`, que quebra no PostgreSQL.
-- Dependências com versão fixa (`==`) no `requirements.txt`; só adicionar o que
-  for usado.
+- Em produção, a migração roda quando a versão nova inicia, com a versão antiga
+  ainda atendendo. Por isso, toda migração precisa funcionar com o código
+  anterior: nada de apagar ou renomear coluna/tabela em uso de uma vez. Primeiro
+  publique o código que deixa de usar; só numa migração seguinte, remova.
+- Dependências com versão fixa (`==`); só adicionar o que for usado. O que o
+  sistema usa para rodar vai em `requirements.txt` (é o que vai para produção);
+  ferramentas de teste vão em `requirements-dev.txt`.
 
 ## Comandos (PowerShell)
 
@@ -74,8 +79,8 @@ sistema e funcionamento offline.
 # Ativar o ambiente virtual
 .\.venv\Scripts\Activate.ps1
 
-# Instalar dependências
-pip install -r requirements.txt
+# Instalar dependências (do sistema e dos testes)
+pip install -r requirements-dev.txt
 
 # Rodar os testes
 pytest -v
