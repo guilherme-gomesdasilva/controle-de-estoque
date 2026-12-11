@@ -18,3 +18,4 @@ uvicorn[standard]==0.56.0  # servidor que roda a aplicação
 # --- Testes ---
 pytest==9.2.0              # roda os testes
 httpx2==2.18.1             # usado pelo TestClient do FastAPI (substitui o antigo "httpx")
+playwright==1.66.0         # testes no navegador (tests/navegador/); o navegador em si se instala à parte

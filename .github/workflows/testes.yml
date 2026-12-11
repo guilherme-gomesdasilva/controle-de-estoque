@@ -1,7 +1,8 @@
-# Integração contínua (CI): a cada push e pull request, o GitHub roda a
-# suíte de testes duas vezes, em paralelo:
+# Integração contínua (CI): a cada push e pull request, o GitHub roda os
+# testes em três frentes, em paralelo:
 #   - no SQLite (o banco do dia a dia no computador);
-#   - num PostgreSQL de verdade (o banco de produção, no Supabase).
+#   - num PostgreSQL de verdade (o banco de produção, no Supabase);
+#   - no navegador (Chromium), usando as telas como uma pessoa usaria.
 # Se algum teste falhar, o GitHub marca o commit com um X vermelho.
 
 name: Testes
@@ -79,3 +80,28 @@ jobs:
 
       - name: Rodar os testes
         run: pytest -v
+
+  navegador:
+    name: pytest (navegador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # O navegador não vem pelo pip: o Playwright baixa um Chromium próprio,
+      # e --with-deps instala as bibliotecas do Linux de que ele precisa.
+      - name: Instalar o Chromium do Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Rodar os testes no navegador
+        env:
+          NAVEGADOR: chromium # sem esta variável, os testes de tests/navegador são pulados
+        run: pytest tests/navegador -v

@@ -1,13 +1,14 @@
 # Controle de Estoque
 
 [![Testes](https://github.com/guilherme-gomesdasilva/controle-de-estoque/actions/workflows/testes.yml/badge.svg)](https://github.com/guilherme-gomesdasilva/controle-de-estoque/actions/workflows/testes.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
 Sistema web de controle de estoque para pequenas lojas de **informática,
 celulares e assistência técnica**. Projeto de portfólio, feito para ser
 simples de ler e de rodar.
 
-> **Versão 1 em fase final.** Todas as telas e regras da versão 1 estão
-> prontas e testadas. Falta só o README final, com as capturas de tela.
+> **Status:** as telas e as regras da versão 1 estão prontas e testadas.
+> As capturas de tela entram em breve.
 
 ## O que o sistema faz
 
@@ -43,11 +44,19 @@ As telas funcionam no computador e no celular.
 - **Frontend:** HTML, CSS e JavaScript puros (sem framework e sem build),
   servidos pelo próprio FastAPI
 - **Relatório:** openpyxl
-- **Testes:** pytest, rodando no SQLite e no PostgreSQL a cada push (GitHub Actions)
+- **Testes:** pytest (no SQLite e no PostgreSQL) e Playwright (no navegador),
+  rodando a cada push no GitHub Actions
 
 ## Como rodar (Windows / PowerShell)
 
+Precisa ter instalado: **Python 3.15** e **Git**. Docker só é necessário para
+rodar os testes no PostgreSQL (opcional).
+
 ```powershell
+# 0. Baixar o projeto
+git clone https://github.com/guilherme-gomesdasilva/controle-de-estoque.git
+cd controle-de-estoque
+
 # 1. Criar e ativar o ambiente virtual
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -73,6 +82,11 @@ uvicorn app.main:app --reload
 Depois abra http://127.0.0.1:8000 e entre com o usuário criado no passo 5.
 A documentação automática da API fica em http://127.0.0.1:8000/docs.
 
+> O `.env` vem com `COOKIE_SEGURO=true` (o cookie de login só trafega por
+> HTTPS). Chrome, Edge e Firefox aceitam isso em `http://127.0.0.1`; se o
+> login não "pegar" no seu navegador, use `COOKIE_SEGURO=false` **só** no
+> computador de desenvolvimento.
+
 > Se o PowerShell bloquear o `Activate.ps1`, você tem duas opções:
 > - liberar só para a janela atual do terminal:
 >   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
@@ -85,6 +99,9 @@ A documentação automática da API fica em http://127.0.0.1:8000/docs.
 # No SQLite (padrão, não precisa instalar nada)
 pytest -v
 ```
+
+Sem configuração extra, os testes do PostgreSQL e do navegador aparecem como
+*skipped* (pulados). Eles são ligados pelas variáveis abaixo.
 
 A mesma suíte também roda num **PostgreSQL**, que é o banco de produção.
 Assim dá para conferir o que o SQLite não mostra, como duas vendas do último
@@ -102,8 +119,29 @@ pytest -v
 
 > Os testes **apagam e recriam** o banco indicado em `TESTE_DATABASE_URL`.
 > Por segurança, eles só aceitam bancos cujo nome termina em `_teste`.
+> Para remover o container depois: `docker rm -f estoque-pg-teste`.
 
-O GitHub Actions (`.github/workflows/testes.yml`) roda as duas versões a cada push.
+### Testes no navegador
+
+A pasta `tests/navegador/` abre as telas num navegador de verdade (com o
+Playwright) e usa o sistema como uma pessoa usaria: faz login, cadastra,
+registra movimentações, filtra o histórico e baixa o relatório. Cada teste
+sobe o próprio servidor, com um banco novo. Eles só rodam quando a variável
+`NAVEGADOR` está definida:
+
+```powershell
+# Com o Microsoft Edge já instalado no Windows
+$env:NAVEGADOR = "msedge"
+pytest tests/navegador -v
+
+# Ou com o Chromium do Playwright (baixa o navegador uma vez)
+python -m playwright install chromium
+$env:NAVEGADOR = "chromium"
+pytest tests/navegador -v
+```
+
+O GitHub Actions (`.github/workflows/testes.yml`) roda as três frentes a cada
+push: SQLite, PostgreSQL e navegador.
 
 ## Produção (Supabase)
 
@@ -124,6 +162,8 @@ app/
 alembic/      migrações do banco
 frontend/     páginas HTML, CSS e um arquivo JavaScript por tela
 tests/        testes (pytest)
+  navegador/  testes das telas num navegador de verdade (Playwright)
+.github/      integração contínua (GitHub Actions)
 ```
 
 ## Decisões do projeto
@@ -135,7 +175,8 @@ tests/        testes (pytest)
   numa única instrução no banco, que soma e confere ao mesmo tempo
   (`UPDATE ... WHERE estoque_atual + variacao >= 0`). Assim, duas vendas do
   último item não passam juntas. Um teste no PostgreSQL faz 20 vendas
-  simultâneas para conferir isso. Uma regra `CHECK` no banco é a última barreira.
+  simultâneas para conferir isso. Uma regra `CHECK` no banco é a última
+  barreira.
 - **Movimentações nunca são apagadas nem editadas.** Um erro é corrigido com
   uma movimentação de ajuste, que pode apontar o lançamento que corrige. A
   regra é garantida em duas camadas: o código recusa, e um trigger no
@@ -143,12 +184,15 @@ tests/        testes (pytest)
 - **Preço e custo copiados para cada movimentação.** Se o preço do produto
   mudar depois, o relatório continua mostrando o valor da época.
 - **Datas em UTC no banco; filtros e relatório no horário de Brasília.**
-  "Março" significa março no horário de Brasília, inclusive nos meses com
-  horário de verão antigo.
+  "Março" significa março no horário de Brasília, inclusive nos anos em que
+  ainda existia horário de verão.
 - **Mudanças no banco só por migração do Alembic**, testadas no SQLite e no
   PostgreSQL.
 - **Segurança:**
   - login num cookie `HttpOnly` e `SameSite=Strict`, que o JavaScript não lê;
+  - pedidos que mudam dados (POST, PUT, PATCH, DELETE) vindos de outro site são
+    recusados, com base nos cabeçalhos `Sec-Fetch-Site` e `Origin` que o
+    próprio navegador envia;
   - cabeçalhos de segurança (CSP, `nosniff`);
   - todo texto vindo do banco entra na página como texto, nunca como HTML;
   - a planilha do Excel não executa fórmulas vindas dos dados.
@@ -160,3 +204,8 @@ Várias lojas no mesmo sistema e uso sem internet não fazem parte da v1, mas o
 projeto não fecha a porta para eles. As regras ficam em `services/`, e as
 movimentações, que só recebem inserções e guardam autor e horário, são um
 bom ponto de partida para sincronizar dados no futuro.
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE): pode usar, copiar e modificar,
+desde que mantenha o aviso de copyright.

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.cabecalhos import registrar_cabecalhos_de_seguranca
 from app.config import obter_configuracoes
 from app.erros import tratar_erro_de_validacao
+from app.mesmo_site import registrar_protecao_contra_outros_sites
 from app.routers import auth, estoque, movimentacoes, produtos, relatorios, saude
 
 # Lê as configurações já na inicialização: se o .env estiver errado
@@ -27,6 +28,11 @@ app = FastAPI(
 
 # Erros de validação (dados errados na requisição) com mensagens em português.
 app.add_exception_handler(RequestValidationError, tratar_erro_de_validacao)
+
+# Recusa pedidos que mudam dados vindos de outro site (veja app/mesmo_site.py).
+# Registrada ANTES dos cabeçalhos: o último middleware registrado é o mais
+# externo, então os cabeçalhos de segurança valem também para a recusa.
+registrar_protecao_contra_outros_sites(app)
 
 # Cabeçalhos de segurança em todas as respostas (veja app/cabecalhos.py).
 registrar_cabecalhos_de_seguranca(app)
