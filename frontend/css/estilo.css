@@ -1,10 +1,15 @@
 /* Estilo base de todas as páginas.
-   Simples de propósito: uma coluna, letras legíveis, bom no celular. */
+   Simples de propósito: uma coluna, letras legíveis, bom no celular.
+   Visual: fundo cinza-azulado claro, conteúdo em "cartões" brancos com borda
+   fina e sombra suave, e o azul como única cor de destaque. */
 
 /* --- Cores e medidas (mude aqui para mudar o site todo) --- */
 :root {
-  --cor-fundo: #f4f6f8;
+  --cor-fundo: #f5f7fb;
   --cor-superficie: #ffffff;
+  --cor-superficie-suave: #f8fafc; /* cabeçalho de tabela, linha sob o mouse */
+  --cor-linha: #e3e8ef; /* divisórias e bordas de cartões (decorativas) */
+  --cor-principal-suave: #e8f0fe;
   --cor-texto: #1f2933;
   --cor-texto-suave: #52606d;
   --cor-borda: #767676; /* contraste suficiente para a borda dos campos */
@@ -12,8 +17,13 @@
   --cor-principal-escura: #0842a0;
   --cor-erro: #b3261e;
   --cor-erro-fundo: #fce8e6;
-  --raio: 0.5rem;
+  --raio: 0.625rem;
+  --raio-grande: 0.875rem;
   --espaco: 1rem;
+  /* Sombras em camadas: uma curta e nítida + uma longa e difusa = profundidade suave. */
+  --sombra-1: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.08);
+  --sombra-2: 0 2px 4px -2px rgb(16 24 40 / 0.06), 0 12px 24px -4px rgb(16 24 40 / 0.12);
+  --altura-do-topo: 4rem;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   color: var(--cor-texto);
@@ -32,9 +42,23 @@ body {
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   line-height: 1.2;
+  letter-spacing: -0.015em;
   margin-block: 0 var(--espaco);
+}
+
+/* Degradê em "oklab" (cores intermediárias mais naturais). Navegadores antigos
+   não entendem o "in oklab": para eles a variável fica vazia e o degradê
+   continua válido (veja o uso em .pagina-login). */
+:root {
+  --em-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --em-oklab: in oklab;
+  }
 }
 
 [hidden] {
@@ -94,10 +118,13 @@ textarea {
   color: #fff;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--sombra-1);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao:hover {
   background: var(--cor-principal-escura);
+  border-color: var(--cor-principal-escura);
 }
 
 .botao:disabled {
@@ -106,12 +133,13 @@ textarea {
 }
 
 .botao-secundario {
-  background: transparent;
+  background: var(--cor-superficie);
   color: var(--cor-principal);
 }
 
 .botao-secundario:hover {
-  background: var(--cor-fundo);
+  background: var(--cor-principal-suave);
+  border-color: var(--cor-principal);
 }
 
 .botao-texto {
@@ -147,16 +175,24 @@ textarea {
   display: grid;
   place-items: start center;
   padding: var(--espaco);
+  /* Azul bem claro no alto, indo para o fundo normal. */
+  background: linear-gradient(170deg var(--em-oklab), #dfe9fd, var(--cor-fundo) 55%);
 }
 
 .cartao {
   width: 100%;
-  max-width: 24rem;
-  margin-block-start: 8vh;
-  padding: 1.5rem;
+  max-width: 25rem;
+  margin-block-start: 10vh;
+  padding: 2rem;
   background: var(--cor-superficie);
-  border-radius: var(--raio);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-2);
+}
+
+.cartao .logo {
+  display: block;
+  margin-block-end: 1rem;
 }
 
 .cartao .botao[type="submit"] {
@@ -182,11 +218,54 @@ textarea {
   gap: 0.5rem var(--espaco);
   padding: 0.5rem var(--espaco);
   background: var(--cor-superficie);
-  border-block-end: 1px solid #dde2e6;
+  border-block-end: 1px solid var(--cor-linha);
+  box-shadow: var(--sombra-1);
+}
+
+/* Em tela larga, o topo fica preso no alto ao rolar a página. No celular,
+   onde ele ocupa várias linhas, não: tomaria espaço demais da tela. */
+@media (min-width: 64rem) {
+  /* Preso no alto, o topo precisa ter altura fixa (uma linha só): o espaço
+     reservado abaixo (scroll-padding-top) conta com essa altura. */
+  .topo,
+  .menu {
+    flex-wrap: nowrap;
+  }
+
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--altura-do-topo);
+  }
+
+  .marca,
+  .menu a {
+    white-space: nowrap;
+  }
+
+  /* Nome muito longo: cortado com "…" em vez de quebrar o topo em duas linhas
+     (o leitor de tela continua lendo o nome inteiro). */
+  .usuario [data-nome-do-usuario] {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Ao navegar pelo teclado, o campo com foco nunca fica escondido atrás do topo. */
+  html {
+    scroll-padding-top: calc(var(--altura-do-topo) + 1rem);
+  }
 }
 
 .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
   color: inherit;
   text-decoration: none;
 }
@@ -195,14 +274,16 @@ textarea {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--cor-texto-suave);
   min-width: 0;
   overflow-wrap: anywhere; /* nome longo sem espaços quebra a linha em vez de alargar a tela */
 }
 
 .conteudo {
-  max-width: 60rem;
+  max-width: 64rem;
   margin-inline: auto;
-  padding: 1.5rem var(--espaco);
+  padding: 2rem var(--espaco);
 }
 
 /* --- Menu de navegação ---
@@ -210,26 +291,30 @@ textarea {
 .menu {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem;
 }
 
 .menu a {
-  padding-block: 0.5rem;
-  color: var(--cor-texto);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+  font-weight: 500;
   text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .menu a:hover {
-  text-decoration: underline;
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
 }
 
-/* Página atual: sublinhado grosso + negrito (não depende só da cor). */
+/* Página atual: fundo azul-claro, texto em negrito e uma barra embaixo
+   (não depende só da cor). A barra é sombra, então não muda o tamanho do link. */
 .menu a[aria-current="page"] {
+  background: var(--cor-principal-suave);
+  color: var(--cor-principal-escura);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.4em;
-  text-decoration-color: var(--cor-principal);
+  box-shadow: inset 0 -3px 0 var(--cor-principal);
 }
 
 /* --- Utilitários --- */
@@ -358,7 +443,9 @@ textarea {
   overflow-x: auto;
   container-type: inline-size;
   background: var(--cor-superficie);
-  border-radius: var(--raio);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-1);
 }
 
 .tabela {
@@ -367,15 +454,27 @@ textarea {
 }
 
 .tabela :is(th, td) {
-  padding: 0.75rem;
+  padding: 0.75rem 1rem;
   text-align: start;
   vertical-align: top;
-  border-block-end: 1px solid #dde2e6;
+  border-block-end: 1px solid var(--cor-linha);
 }
 
 .tabela thead th {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+}
+
+.tabela tbody tr:last-child > * {
+  border-block-end: 0; /* a borda do cartão já fecha a tabela */
+}
+
+.tabela tbody tr:hover {
+  background: var(--cor-superficie-suave);
 }
 
 .tabela tbody th {
@@ -433,8 +532,12 @@ textarea {
   }
 
   .tabela tr {
-    padding: 0.5rem 0;
-    border-block-end: 1px solid #dde2e6;
+    padding: 0.75rem 0;
+    border-block-end: 1px solid var(--cor-linha);
+  }
+
+  .tabela tbody tr:last-child {
+    border-block-end: 0;
   }
 
   .tabela :is(th, td) {
@@ -453,10 +556,10 @@ dialog {
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;
   border: 0;
-  border-radius: var(--raio);
+  border-radius: var(--raio-grande);
   background: var(--cor-superficie);
   color: inherit;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.25);
+  box-shadow: 0 24px 48px -12px rgb(16 24 40 / 0.3);
 }
 
 dialog::backdrop {
@@ -483,8 +586,9 @@ dialog:modal {
   padding: 1.5rem;
   margin-block-end: 2rem;
   background: var(--cor-superficie);
-  border-radius: var(--raio);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-1);
 }
 
 h2 {
@@ -517,7 +621,10 @@ h2 {
   gap: 0.5rem;
   min-height: 48px;
   padding: 0 0.9rem;
+  /* A largura da borda não muda ao marcar (só a cor e a sombra), para as
+     opções vizinhas não "pularem". */
   border: 1px solid var(--cor-borda);
+  transition: background-color 0.15s, border-color 0.15s;
   border-radius: var(--raio);
   background: var(--cor-superficie);
   font-weight: 400;
@@ -534,9 +641,8 @@ h2 {
 /* Opção escolhida: borda e fundo (não só a bolinha marcada). */
 .opcao:has(input:checked) {
   border-color: var(--cor-principal);
-  border-width: 2px;
-  background: #e8f0fe;
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--cor-principal); /* borda "mais grossa" sem mudar o tamanho */
+  background: var(--cor-principal-suave);
 }
 
 .opcao:has(input:focus-visible) {
@@ -636,4 +742,73 @@ td .rotulo-celular + .etiqueta {
 
 .lista-explicativa li + li {
   margin-block-start: 0.4rem;
+}
+
+/* --- Página inicial: atalhos em cartões ---
+   Cada cartão é um link só (o <a> envolve o <article>), para uma tela. */
+.atalhos {
+  display: grid;
+  /* min(): numa tela estreita (ou com letra grande), o cartão nunca fica mais
+     largo que o espaço disponível. */
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--espaco);
+  margin-block-start: 1.5rem;
+}
+
+.atalho {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--raio-grande);
+}
+
+.atalho article {
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-1);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.atalho svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.5rem;
+  border-radius: var(--raio);
+  background: var(--cor-principal-suave);
+  fill: none;
+  stroke: var(--cor-principal);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.atalho h2 {
+  margin-block: 0.75rem 0.25rem;
+  font-size: 1.0625rem;
+  color: var(--cor-principal-escura);
+}
+
+.atalho p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--cor-texto-suave);
+}
+
+.atalho:hover article {
+  border-color: var(--cor-principal);
+  box-shadow: var(--sombra-2);
+}
+
+/* O cartão "sobe" um pouco sob o mouse, só para quem não pediu menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  .atalho article {
+    transition: border-color 0.15s, box-shadow 0.15s, translate 0.15s;
+  }
+
+  .atalho:hover article {
+    translate: 0 -2px;
+  }
 }

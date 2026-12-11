@@ -2,5 +2,5 @@
 
 import { iniciarPaginaProtegida } from "./pagina.js";
 
-// Por enquanto a página só mostra o nome; o resto chega nas próximas tarefas.
+// A página mostra o nome de quem entrou e atalhos para as outras telas (no HTML).
 await iniciarPaginaProtegida();

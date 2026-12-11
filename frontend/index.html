@@ -10,7 +10,7 @@
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="/">Controle de Estoque</a>
+    <a class="marca" href="/"><img src="/favicon.svg" alt="" width="28" height="28">Controle de Estoque</a>
     <nav class="menu" aria-label="Principal">
       <a href="/" aria-current="page">Início</a>
       <a href="/produtos.html">Produtos</a>
@@ -30,7 +30,46 @@
   <!-- hidden + data-so-com-login: só aparece depois que o login é confirmado (veja js/pagina.js). -->
   <main class="conteudo" data-so-com-login hidden>
     <h1>Olá, <span data-nome-do-usuario></span>!</h1>
-    <p>Comece pelo <a href="/produtos.html">cadastro de produtos</a> e depois <a href="/movimentacoes.html">registre as movimentações</a>. Veja o que precisa ser reposto na tela de <a href="/estoque.html">estoque</a> e tudo o que aconteceu no <a href="/historico.html">histórico</a>. No fim do mês, baixe o <a href="/relatorio.html">relatório em Excel</a>.</p>
+    <p class="subtitulo">O que você quer fazer agora?</p>
+
+    <!-- Atalhos: cada cartão é um link só, para uma tela. -->
+    <nav class="atalhos" aria-label="Atalhos">
+      <a class="atalho" href="/movimentacoes.html">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+          <h2>Registrar movimentação</h2>
+          <p>Entrada, saída, perda ou ajuste, com busca pelo código de barras.</p>
+        </article>
+      </a>
+      <a class="atalho" href="/estoque.html">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>
+          <h2>Ver o estoque</h2>
+          <p>O que precisa ser reposto e a situação de cada produto.</p>
+        </article>
+      </a>
+      <a class="atalho" href="/produtos.html">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>
+          <h2>Produtos</h2>
+          <p>Cadastre e edite produtos, preços e estoque mínimo.</p>
+        </article>
+      </a>
+      <a class="atalho" href="/historico.html">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+          <h2>Histórico</h2>
+          <p>Tudo o que entrou e saiu, com filtros por período, produto e tipo.</p>
+        </article>
+      </a>
+      <a class="atalho" href="/relatorio.html">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+          <h2>Relatório do mês</h2>
+          <p>Baixe a planilha do Excel com o resumo do mês.</p>
+        </article>
+      </a>
+    </nav>
   </main>
 </body>
 </html>
