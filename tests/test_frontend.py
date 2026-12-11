@@ -80,6 +80,19 @@ def test_documentacao_fica_sem_csp_para_continuar_funcionando(cliente):
     assert resposta.headers["x-content-type-options"] == "nosniff"
 
 
+def test_https_pede_ao_navegador_usar_sempre_https(cliente):
+    # O cliente dos testes acessa por https://, como o site publicado.
+    for caminho in ("/login.html", "/api/auth/eu"):
+        assert cliente.get(caminho).headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_http_nao_manda_o_pedido_de_https(cliente):
+    # Desenvolvimento em http://127.0.0.1: o cabeçalho não teria efeito.
+    resposta = cliente.get("http://testserver/login.html")
+
+    assert "strict-transport-security" not in resposta.headers
+
+
 def test_arquivo_inexistente_responde_404(cliente):
     assert cliente.get("/nao-existe.html").status_code == 404
 

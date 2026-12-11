@@ -9,6 +9,13 @@ simples de ler e de rodar.
 
 > **Status:** versão 1 concluída: todas as telas e regras prontas e testadas.
 
+**No ar:** https://controle-de-estoque-9fy0.onrender.com
+
+O acesso pede login (não há cadastro público): para conhecer as telas, veja
+as capturas abaixo ou [rode no seu computador](#como-rodar-windows--powershell).
+O servidor gratuito "dorme" sem uso, então o primeiro acesso pode levar cerca
+de 1 minuto.
+
 ![Tela de estoque, com os produtos a repor no topo](docs/capturas/estoque.png)
 
 ## O que o sistema faz
@@ -32,6 +39,10 @@ longo de dezembro).
 **Login.** Usuário e senha; a mensagem de erro não diz qual dos dois está errado.
 
 <img src="docs/capturas/login.png" alt="Tela de login com a mensagem Usuário ou senha incorretos" width="360">
+
+**Início.** Atalhos para cada tela, logo depois do login.
+
+![Página inicial com atalhos em cartões para cada tela](docs/capturas/inicio.png)
 
 **Produtos.** Lista com busca e filtro por categoria; o que está abaixo do
 mínimo ganha uma etiqueta. Cadastro e edição numa janela, com os valores em reais.
@@ -252,7 +263,9 @@ render.yaml   descrição do serviço no Render
     próprio navegador envia (pedidos sem nenhum dos dois, como os de scripts
     e do `curl`, passam: esse ataque só existe dentro de um navegador, e os
     navegadores atuais sempre mandam pelo menos um deles);
-  - cabeçalhos de segurança (CSP, `nosniff`);
+  - cabeçalhos de segurança (CSP, `nosniff` e, em HTTPS, HSTS: depois do
+    primeiro acesso por HTTPS, o navegador usa só HTTPS neste endereço por um
+    ano);
   - todo texto vindo do banco entra na página como texto, nunca como HTML;
   - a planilha do Excel não executa fórmulas vindas dos dados.
 - **Textos e mensagens de erro em português**, inclusive os erros de validação da API.
