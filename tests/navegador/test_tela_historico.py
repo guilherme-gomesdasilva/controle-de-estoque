@@ -148,11 +148,13 @@ def test_resposta_atrasada_nao_aparece_depois_de_datas_invalidas(pagina: Page, p
         rota.continue_()
 
     pagina.route("**/api/movimentacoes?*", devagar)
-    pagina.click("#filtros button[type=submit]")  # pedido lento a caminho
-    pagina.fill("#data_inicio", "2026-05-10")
-    pagina.fill("#data_fim", "2026-05-01")
-    pagina.click("#filtros button[type=submit]")  # datas invertidas
-    pagina.wait_for_timeout(1200)
+    # Espera a resposta lenta chegar de verdade antes de conferir a tela.
+    with pagina.expect_request_finished(lambda pedido: "/api/movimentacoes?" in pedido.url):
+        pagina.click("#filtros button[type=submit]")  # pedido lento a caminho
+        pagina.fill("#data_inicio", "2026-05-10")
+        pagina.fill("#data_fim", "2026-05-01")
+        pagina.click("#filtros button[type=submit]")  # datas invertidas
+    pagina.wait_for_timeout(300)  # tempo para a tela (não) usar a resposta antiga
 
     expect(pagina.locator("#aviso-dos-filtros")).to_contain_text("anterior")
     expect(pagina.locator("#caixa-tabela")).to_be_hidden()

@@ -183,24 +183,28 @@ def test_filtros_sem_resultado_avisam(tela: Page, servidor):
 
 def test_resposta_antiga_e_lenta_nao_substitui_a_lista_nova(tela: Page, servidor):
     criar_produto(servidor)
+    criar_produto(servidor, nome="Carregador USB 20W", categoria="Carregadores", codigo_interno="CAR-020")
     tela.reload()
-    expect(tela.locator("#linhas tr")).to_have_count(1)
-    primeira = {"vez": True}
+    expect(tela.locator("#linhas tr")).to_have_count(2)
 
-    def primeira_lenta(rota):
-        if primeira["vez"]:
-            primeira["vez"] = False
+    def busca_sem_resultado_lenta(rota):
+        if "nada-com-isso" in rota.request.url:
             tela.wait_for_timeout(800)
         rota.continue_()
 
-    tela.route("**/api/produtos?*", primeira_lenta)
-    tela.fill("#busca", "nada-com-isso")
-    tela.click("#filtros button[type=submit]")  # lenta: não acharia nada
-    tela.fill("#busca", "")
-    tela.click("#filtros button[type=submit]")  # rápida: acha o produto
-    tela.wait_for_timeout(1200)
+    tela.route("**/api/produtos?*", busca_sem_resultado_lenta)
+    # Espera a resposta lenta chegar de verdade antes de conferir a tela.
+    with tela.expect_request_finished(lambda pedido: "nada-com-isso" in pedido.url):
+        tela.fill("#busca", "nada-com-isso")
+        tela.click("#filtros button[type=submit]")  # lenta: não acharia nada
+        tela.fill("#busca", "Carregador")
+        tela.click("#filtros button[type=submit]")  # rápida: acha só o carregador
+        expect(tela.locator("#linhas tr")).to_have_count(1)
+    tela.wait_for_timeout(300)  # tempo para a tela (não) usar a resposta antiga
 
+    # Continua a lista da 2ª busca (1 produto), e não a da 1ª (nenhum) nem a inicial (2).
     expect(tela.locator("#linhas tr")).to_have_count(1)
+    expect(tela.locator("#linhas tr")).to_contain_text("Carregador")
     expect(tela.locator("#lista-vazia")).to_be_hidden()
 
 

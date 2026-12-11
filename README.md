@@ -192,7 +192,9 @@ tests/        testes (pytest)
   - login num cookie `HttpOnly` e `SameSite=Strict`, que o JavaScript não lê;
   - pedidos que mudam dados (POST, PUT, PATCH, DELETE) vindos de outro site são
     recusados, com base nos cabeçalhos `Sec-Fetch-Site` e `Origin` que o
-    próprio navegador envia;
+    próprio navegador envia (pedidos sem nenhum dos dois, como os de scripts
+    e do `curl`, passam: esse ataque só existe dentro de um navegador, e os
+    navegadores atuais sempre mandam pelo menos um deles);
   - cabeçalhos de segurança (CSP, `nosniff`);
   - todo texto vindo do banco entra na página como texto, nunca como HTML;
   - a planilha do Excel não executa fórmulas vindas dos dados.
@@ -207,5 +209,5 @@ bom ponto de partida para sincronizar dados no futuro.
 
 ## Licença
 
-Distribuído sob a [licença MIT](LICENSE): pode usar, copiar e modificar,
-desde que mantenha o aviso de copyright.
+Distribuído sob a [licença MIT](LICENSE): pode usar, copiar, modificar e
+distribuir, desde que mantenha o aviso de copyright e o texto da licença.

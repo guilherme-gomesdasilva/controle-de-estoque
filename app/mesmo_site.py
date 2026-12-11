@@ -18,6 +18,7 @@ para que uma rota nova já nasça protegida):
    scripts): é aceito, porque esse ataque só existe dentro de um navegador.
 """
 
+import ipaddress
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request, status
@@ -36,10 +37,42 @@ def veio_de_outro_site(request: Request) -> bool:
     origem = request.headers.get("origin")
     if origem is None:
         return False
-    # Compara só "endereço:porta" (netloc): atrás de um proxy com HTTPS, o
-    # "https" do Origin pode chegar aqui como "http", e isso não é outro site.
-    # Um Origin "null" (página local, sandbox...) não tem endereço e é recusado.
-    return urlsplit(origem).netloc.lower() != request.url.netloc.lower()
+    return not _origin_e_este_site(origem, request)
+
+
+# Portas que ficam implícitas no endereço: "https://loja.com" é "loja.com:443".
+PORTAS_PADRAO = {"http": 80, "https": 443}
+
+
+def _origin_e_este_site(origem: str, request: Request) -> bool:
+    """O Origin aponta para o mesmo servidor e a mesma porta que este pedido?
+
+    O esquema (http/https) não entra na comparação: atrás de um proxy com
+    HTTPS, o pedido chega aqui como "http", e isso não é outro site.
+    """
+    try:
+        partes = urlsplit(origem)
+        porta_do_origin = partes.port or PORTAS_PADRAO.get(partes.scheme)
+    except ValueError:
+        return False  # Origin mal escrito: recusa (e nunca um erro 500)
+    # Um Origin "null" (página local, sandbox...) não tem servidor: recusa.
+    if not partes.hostname or _servidor(partes.hostname) != _servidor(request.url.hostname or ""):
+        return False
+
+    porta_daqui = request.url.port
+    if porta_daqui is None:
+        # Host sem porta: o navegador usou uma porta padrão (80 ou 443). Qual
+        # delas não dá para saber atrás de um proxy, então as duas valem.
+        return porta_do_origin in PORTAS_PADRAO.values()
+    return porta_daqui == porta_do_origin
+
+
+def _servidor(nome: str) -> str:
+    """Nome do servidor numa forma única: "LOJA.com" = "loja.com"; "::1" = "0:0:0:0:0:0:0:1"."""
+    try:
+        return ipaddress.ip_address(nome).compressed
+    except ValueError:
+        return nome.lower()
 
 
 def registrar_protecao_contra_outros_sites(app: FastAPI) -> None:

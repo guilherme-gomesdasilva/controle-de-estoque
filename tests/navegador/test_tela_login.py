@@ -38,10 +38,15 @@ def test_mostrar_senha_troca_o_campo_para_texto_e_volta(pagina: Page):
 
 
 def test_usuario_vazio_nao_envia(pagina: Page):
+    pedidos_de_login = []
+    pagina.on("request", lambda pedido: pedidos_de_login.append(pedido) if "/api/auth/login" in pedido.url else None)
     pagina.goto("/login.html")
     pagina.fill("#senha", SENHA)
     pagina.click("#botao-entrar")
 
+    expect(pagina.locator("#nome_usuario")).to_be_focused()  # o navegador aponta o campo vazio
+    pagina.wait_for_timeout(300)
+    assert pedidos_de_login == []  # nada foi enviado ao servidor
     expect(pagina).to_have_url(re.compile(r"/login\.html"))
 
 

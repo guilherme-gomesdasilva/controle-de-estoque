@@ -74,26 +74,29 @@ def servidor(navegador, tmp_path) -> Iterator[Servidor]:
         # Chromium e Edge aceitam o cookie "Secure" em http://localhost.
         "COOKIE_SEGURO": "true",
     }
-    log = (tmp_path / "servidor.log").open("w", encoding="utf-8")
-    processo = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(porta)],
-        cwd=PASTA_DO_PROJETO,
-        env=ambiente,
-        stdout=log,
-        stderr=subprocess.STDOUT,
-    )
     url = f"http://localhost:{porta}"
+    # "with" e "finally" garantem que o log, o servidor e o banco são fechados
+    # mesmo se algo der errado no meio (até ao iniciar o processo).
     try:
-        _esperar_o_servidor_subir(url, processo, tmp_path / "servidor.log")
-        yield Servidor(url=url, engine=engine)
+        with (tmp_path / "servidor.log").open("w", encoding="utf-8") as log:
+            processo = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(porta)],
+                cwd=PASTA_DO_PROJETO,
+                env=ambiente,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+            )
+            try:
+                _esperar_o_servidor_subir(url, processo, tmp_path / "servidor.log")
+                yield Servidor(url=url, engine=engine)
+            finally:
+                processo.terminate()
+                try:
+                    processo.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    processo.kill()  # não encerrou por bem: força
+                    processo.wait()
     finally:
-        processo.terminate()
-        try:
-            processo.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            processo.kill()  # não encerrou por bem: força
-            processo.wait()
-        log.close()
         engine.dispose()
 
 
