@@ -23,7 +23,12 @@ def test_topo_preso_fica_em_uma_linha_mesmo_com_nome_longo(pagina: Page, servido
     assert pagina.evaluate("document.documentElement.scrollWidth") <= 1024
 
 
-def test_atalhos_cabem_em_celular_estreito_com_letra_grande(pagina: Page):
+def test_pagina_inicial_cabe_em_celular_estreito_com_letra_grande(pagina: Page, servidor):
+    # Nome sem nenhum espaço: não cabe numa linha e precisa quebrar no meio
+    # (no título "Olá, ...!" e no topo) em vez de alargar a página.
+    with servidor.sessao() as sessao:
+        sessao.execute(update(Usuario).where(Usuario.nome_usuario == USUARIA).values(nome="Ana" + "x" * 40))
+        sessao.commit()
     entrar(pagina)
     pagina.set_viewport_size({"width": 320, "height": 700})
     pagina.evaluate("document.documentElement.style.fontSize = '20px'")  # como quem aumenta a letra
