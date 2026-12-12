@@ -13,27 +13,12 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
-from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import inspect
 
 from app.database import criar_engine
 from app.models import Base
-
-PASTA_DO_PROJETO = Path(__file__).resolve().parent.parent
-
-
-def criar_config_alembic(database_url: str, saida_sql: io.StringIO | None = None) -> Config:
-    """Configuração do Alembic apontando para o banco indicado.
-
-    Não usa o alembic.ini de propósito: assim o Alembic não mexe nos logs
-    do pytest. Só precisamos dizer onde estão as migrações.
-    """
-    config = Config(output_buffer=saida_sql)
-    config.set_main_option("script_location", str(PASTA_DO_PROJETO / "alembic"))
-    config.attributes["database_url"] = database_url  # lido pelo alembic/env.py
-    return config
-
+from tests.alembic_teste import PASTA_DO_PROJETO, criar_config_alembic
 
 @pytest.fixture
 def url_banco_temporario(tmp_path) -> str:
@@ -222,3 +207,17 @@ def test_sql_do_postgresql_do_downgrade_apaga_triggers_e_funcao():
     sql = saida_sql.getvalue()
     assert "DROP TRIGGER IF EXISTS movimentacoes_impedir_mudanca ON movimentacoes" in sql
     assert "DROP FUNCTION IF EXISTS movimentacoes_impedir_mudanca()" in sql
+
+
+def test_sql_do_postgresql_faz_o_trigger_responder_com_erro_de_integridade():
+    # Sem o ERRCODE, o PostgreSQL responde com o código genérico P0001, que
+    # chega ao Python como ProgrammingError; com ele, chega como IntegrityError,
+    # igual ao SQLite.
+    saida_sql = io.StringIO()
+    config = criar_config_alembic("postgresql+psycopg://usuario:senha@localhost/banco", saida_sql)
+
+    command.upgrade(config, "head", sql=True)
+
+    sql = saida_sql.getvalue()
+    ultima_funcao = sql[sql.rindex("CREATE OR REPLACE FUNCTION movimentacoes_impedir_mudanca()"):]
+    assert ultima_funcao.count("USING ERRCODE = 'integrity_constraint_violation'") == 2

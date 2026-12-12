@@ -13,6 +13,7 @@ def test_sessao_de_teste_consegue_consultar_o_banco(sessao):
     assert resultado == 1
 
 
+@pytest.mark.so_sqlite
 def test_sqlite_verifica_chaves_estrangeiras(sessao):
     # Sem o "PRAGMA foreign_keys=ON", o SQLite devolveria 0 aqui.
     ligado = sessao.execute(text("PRAGMA foreign_keys")).scalar_one()

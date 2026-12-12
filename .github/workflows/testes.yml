@@ -1,0 +1,81 @@
+# Integração contínua (CI): a cada push e pull request, o GitHub roda a
+# suíte de testes duas vezes, em paralelo:
+#   - no SQLite (o banco do dia a dia no computador);
+#   - num PostgreSQL de verdade (o banco de produção, no Supabase).
+# Se algum teste falhar, o GitHub marca o commit com um X vermelho.
+
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+# Só leitura: o fluxo não precisa alterar nada no repositório.
+permissions:
+  contents: read
+
+# Um push novo no mesmo branch cancela a rodada anterior, que ficou velha.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sqlite:
+    name: pytest (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          cache: pip # guarda os pacotes baixados entre uma rodada e outra
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Rodar os testes
+        run: pytest -v
+
+  postgresql:
+    name: pytest (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Um PostgreSQL descartável, criado só para esta rodada e apagado no fim.
+    # A senha é só de teste: este banco não existe fora do CI.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: estoque
+          POSTGRES_PASSWORD: senha-so-de-teste
+          POSTGRES_DB: estoque_teste
+        ports:
+          - 5432:5432
+        # Espera o banco aceitar conexões antes de começar os testes.
+        options: >-
+          --health-cmd "pg_isready -U estoque -d estoque_teste"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Com esta variável, os testes usam o PostgreSQL (veja tests/conftest.py).
+      # O nome do banco precisa terminar em _teste: os testes apagam tudo nele.
+      TESTE_DATABASE_URL: postgresql+psycopg://estoque:senha-so-de-teste@localhost:5432/estoque_teste
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Rodar os testes
+        run: pytest -v

@@ -77,13 +77,19 @@ def test_permite_varios_produtos_sem_ean(sessao):
 
 
 @pytest.mark.parametrize(
-    "campo",
-    ["custo_centavos", "preco_venda_centavos", "estoque_minimo", "estoque_atual"],
+    "campo, regra",
+    [
+        ("custo_centavos", "custo_nao_negativo"),
+        ("preco_venda_centavos", "preco_nao_negativo"),
+        ("estoque_minimo", "estoque_minimo_nao_negativo"),
+        ("estoque_atual", "estoque_atual_nao_negativo"),
+    ],
 )
-def test_banco_recusa_valores_negativos(sessao, campo):
+def test_banco_recusa_valores_negativos(sessao, campo, regra):
     sessao.add(criar_produto(**{campo: -1}))
 
-    with pytest.raises(IntegrityError, match="CHECK constraint failed"):
+    # O nome da regra aparece no erro dos dois bancos (SQLite e PostgreSQL).
+    with pytest.raises(IntegrityError, match=f"ck_produtos_{regra}"):
         sessao.commit()
 
 

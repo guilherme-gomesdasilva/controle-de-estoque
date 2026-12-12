@@ -13,6 +13,9 @@ from app.models import (
     Usuario,
 )
 
+# O SQLite e o PostgreSQL escrevem este erro de jeitos diferentes.
+ERRO_DE_CHAVE_ESTRANGEIRA = "FOREIGN KEY constraint failed|violates foreign key constraint"
+
 
 @pytest.fixture
 def produto(sessao) -> Produto:
@@ -64,7 +67,8 @@ def gravar_deve_falhar(sessao, movimentacao: Movimentacao, regra: str) -> None:
     que a recusa foi pelo motivo esperado, e não por outra regra qualquer.
     """
     sessao.add(movimentacao)
-    with pytest.raises(IntegrityError, match=f"CHECK constraint failed: ck_movimentacoes_{regra}"):
+    # O nome da regra aparece no erro dos dois bancos (SQLite e PostgreSQL).
+    with pytest.raises(IntegrityError, match=f"ck_movimentacoes_{regra}"):
         sessao.commit()
     sessao.rollback()
 
@@ -190,7 +194,7 @@ def test_tipo_desconhecido_e_recusado(nova_movimentacao, sessao):
 def test_produto_inexistente_e_recusado(sessao, nova_movimentacao):
     sessao.add(nova_movimentacao(produto_id=9999))
 
-    with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
+    with pytest.raises(IntegrityError, match=ERRO_DE_CHAVE_ESTRANGEIRA):
         sessao.commit()
 
 
@@ -225,7 +229,7 @@ def test_produto_com_movimentacoes_nao_pode_ser_apagado(sessao, nova_movimentaca
     gravar(sessao, nova_movimentacao())
 
     # Apaga direto no banco (sem passar pelo model) para testar a regra do banco.
-    with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
+    with pytest.raises(IntegrityError, match=ERRO_DE_CHAVE_ESTRANGEIRA):
         sessao.execute(text("DELETE FROM produtos WHERE id = :id"), {"id": produto.id})
         sessao.commit()
 

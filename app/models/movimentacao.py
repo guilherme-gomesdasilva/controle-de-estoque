@@ -167,7 +167,9 @@ def _impedir_exclusao(_mapper, _conexao, movimentacao: Movimentacao) -> None:
 # --- Triggers do banco (camada 2) ----------------------------------------
 # Um trigger é um comando que o banco roda sozinho antes de cada alteração.
 # Aqui ele cancela a alteração com uma mensagem. O SQL é diferente em cada banco.
-# (A migração "cria tabela movimentacoes" tem uma cópia deste SQL.)
+# (As migrações "cria tabela movimentacoes" e "trigger do postgresql usa erro
+# de integridade" têm cópias deste SQL.) No PostgreSQL, o ERRCODE faz o erro
+# chegar como IntegrityError, igual ao SQLite.
 
 MENSAGEM_ALTERACAO = "Movimentações não podem ser alteradas. Para corrigir, registre um ajuste."
 MENSAGEM_EXCLUSAO = "Movimentações não podem ser apagadas. Para corrigir, registre um ajuste."
@@ -183,9 +185,9 @@ TRIGGERS_POSTGRESQL = [
     f"""CREATE FUNCTION movimentacoes_impedir_mudanca() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'UPDATE' THEN
-        RAISE EXCEPTION '{MENSAGEM_ALTERACAO}';
+        RAISE EXCEPTION '{MENSAGEM_ALTERACAO}' USING ERRCODE = 'integrity_constraint_violation';
     END IF;
-    RAISE EXCEPTION '{MENSAGEM_EXCLUSAO}';
+    RAISE EXCEPTION '{MENSAGEM_EXCLUSAO}' USING ERRCODE = 'integrity_constraint_violation';
 END;
 $$""",
     """CREATE TRIGGER movimentacoes_impedir_mudanca BEFORE UPDATE OR DELETE ON movimentacoes
