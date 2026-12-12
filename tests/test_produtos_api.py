@@ -372,3 +372,23 @@ def test_id_gigante_na_url_responde_422_e_nao_500(cliente_logado, metodo):
 
     assert resposta.status_code == 422
     assert "produto_id: deve ser menor ou igual a 2147483647" in resposta.json()["detail"]
+
+
+@pytest.mark.parametrize("filtro, tamanho", [("busca", 121), ("categoria", 61)])
+def test_filtro_longo_demais_responde_mensagem_clara(cliente_logado, filtro, tamanho):
+    resposta = cliente_logado.get("/api/produtos", params={filtro: "x" * tamanho})
+
+    assert resposta.status_code == 422
+    assert f"{filtro}: deve ter no máximo {tamanho - 1} caracteres" in resposta.json()["detail"]
+
+
+def test_filtros_vazios_valem_como_sem_filtro(cliente_logado):
+    cadastrar(cliente_logado, codigo_interno="CAB-001", ean=None)
+    cadastrar(cliente_logado, codigo_interno="CAR-001", ean=None, nome="Carregador", categoria="Carregadores")
+
+    sem_filtro = cliente_logado.get(URL)
+    filtros_vazios = cliente_logado.get(URL, params={"busca": "", "categoria": ""})
+
+    assert filtros_vazios.status_code == 200
+    assert filtros_vazios.json() == sem_filtro.json()
+    assert len(sem_filtro.json()) == 2

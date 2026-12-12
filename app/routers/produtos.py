@@ -2,13 +2,13 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencias import usuario_atual
 from app.schemas.produtos import ProdutoAtualizacao, ProdutoCriacao, ProdutoSaida
-from app.schemas.tipos import ID_MAXIMO, Texto
+from app.schemas.tipos import ID_MAXIMO, texto_com_limite
 from app.services import produtos as servico
 from app.services.produtos import ProdutoNaoEncontrado, ProdutoRepetido
 
@@ -29,8 +29,8 @@ def _erro_http(erro: Exception) -> HTTPException:
 
 @router.get("")
 def listar(
-    busca: Annotated[Texto | None, Query(max_length=120)] = None,
-    categoria: Annotated[Texto | None, Query(max_length=60)] = None,
+    busca: texto_com_limite(120) | None = None,
+    categoria: texto_com_limite(60) | None = None,
     ativo: bool | None = None,
     abaixo_do_minimo: bool | None = None,
     sessao: Session = Depends(get_db),
