@@ -40,6 +40,12 @@ class Configuracoes(ConfiguracoesBanco):
     # mensagem em português (validate_default=True faz o validador rodar mesmo assim).
     secret_key: str = Field(default="", validate_default=True)
 
+    # Cookie de login só trafega por HTTPS (recomendado e padrão).
+    # Chrome, Edge e Firefox aceitam isso também em http://localhost e
+    # http://127.0.0.1. Só desligue (COOKIE_SEGURO=false) no desenvolvimento,
+    # se o seu navegador não aceitar; em produção, nunca.
+    cookie_seguro: bool = True
+
     @field_validator("secret_key")
     @classmethod
     def validar_secret_key(cls, valor: str) -> str:

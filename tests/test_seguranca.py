@@ -1,6 +1,6 @@
-"""Testes do hash de senha (app/seguranca.py)."""
+"""Testes do hash de senha e do token de sessão (app/seguranca.py)."""
 
-from app.seguranca import gerar_hash_senha, verificar_senha
+from app.seguranca import criar_token_sessao, gerar_hash_senha, ler_token_sessao, verificar_senha
 
 
 def test_hash_nao_contem_a_senha_e_usa_argon2():
@@ -21,3 +21,14 @@ def test_mesma_senha_gera_hashes_diferentes():
     # Por causa do "sal" aleatório: dois usuários com a mesma senha
     # não ficam com o mesmo hash no banco.
     assert gerar_hash_senha("mesma-senha") != gerar_hash_senha("mesma-senha")
+
+
+def test_token_de_sessao_guarda_o_id_do_usuario():
+    token = criar_token_sessao(42)
+
+    assert ler_token_sessao(token) == 42
+
+
+def test_token_invalido_devolve_none():
+    assert ler_token_sessao("isto-nao-e-um-token") is None
+    assert ler_token_sessao("") is None

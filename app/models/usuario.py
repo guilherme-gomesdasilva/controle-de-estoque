@@ -11,6 +11,11 @@ from app.models.tipos import DataHoraUTC, agora_utc
 
 class Usuario(Base):
     __tablename__ = "usuarios"
+    # No SQLite, sem isto, o id de um usuário apagado pode ser reaproveitado
+    # pelo próximo usuário criado, e um cookie antigo passaria a valer para a
+    # pessoa nova. Com AUTOINCREMENT, um id nunca se repete. (O PostgreSQL já
+    # funciona assim; esta opção só tem efeito no SQLite.)
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

@@ -96,3 +96,16 @@ def test_sql_do_postgresql_nao_usa_numero_como_padrao_de_booleano():
 
     padroes_invalidos = re.findall(r"BOOLEAN DEFAULT '?[01]'?", saida_sql.getvalue())
     assert padroes_invalidos == []
+
+
+def test_migracoes_ligam_autoincrement_em_usuarios_no_sqlite(url_banco_temporario):
+    command.upgrade(criar_config_alembic(url_banco_temporario), "head")
+    engine = criar_engine(url_banco_temporario)
+
+    with engine.connect() as conexao:
+        sql_da_tabela = conexao.exec_driver_sql(
+            "SELECT sql FROM sqlite_master WHERE name = 'usuarios'"
+        ).scalar_one()
+
+    engine.dispose()
+    assert "AUTOINCREMENT" in sql_da_tabela

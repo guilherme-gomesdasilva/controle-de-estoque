@@ -5,9 +5,11 @@ Para rodar:  uvicorn app.main:app --reload
 """
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
 from app.config import obter_configuracoes
-from app.routers import saude
+from app.erros import tratar_erro_de_validacao
+from app.routers import auth, saude
 
 # Lê as configurações já na inicialização: se o .env estiver errado
 # (por exemplo, sem SECRET_KEY), o servidor nem sobe e mostra o motivo.
@@ -19,4 +21,8 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# Erros de validação (dados errados na requisição) com mensagens em português.
+app.add_exception_handler(RequestValidationError, tratar_erro_de_validacao)
+
 app.include_router(saude.router)
+app.include_router(auth.router)

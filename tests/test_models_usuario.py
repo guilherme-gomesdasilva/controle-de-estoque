@@ -62,3 +62,20 @@ def test_nao_permite_dois_usuarios_com_o_mesmo_nome_de_usuario(sessao):
     sessao.add(criar_usuario("joao"))
     with pytest.raises(IntegrityError):
         sessao.commit()
+
+
+def test_id_de_usuario_apagado_nao_e_reaproveitado(sessao):
+    # Se fosse reaproveitado, um cookie antigo do usuário apagado
+    # passaria a valer para o usuário novo.
+    primeiro = criar_usuario("primeiro")
+    sessao.add(primeiro)
+    sessao.commit()
+    id_apagado = primeiro.id
+    sessao.delete(primeiro)
+    sessao.commit()
+
+    novo = criar_usuario("novo")
+    sessao.add(novo)
+    sessao.commit()
+
+    assert novo.id != id_apagado
