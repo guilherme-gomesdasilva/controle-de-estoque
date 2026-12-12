@@ -34,6 +34,8 @@ from app.main import PASTA_FRONTEND
         ("/js/estoque.js", "javascript"),
         ("/historico.html", "text/html"),
         ("/js/historico.js", "javascript"),
+        ("/relatorio.html", "text/html"),
+        ("/js/relatorio.js", "javascript"),
     ],
 )
 def test_arquivos_do_frontend_sao_servidos(cliente, caminho, tipo):
@@ -115,7 +117,14 @@ def test_paginas_nao_tem_javascript_embutido():
         assert not re.search(r"\son[a-z]+=", html), pagina.name
 
 
-PAGINAS_INTERNAS = ("/", "/produtos.html", "/movimentacoes.html", "/estoque.html", "/historico.html")
+PAGINAS_INTERNAS = (
+    "/",
+    "/produtos.html",
+    "/movimentacoes.html",
+    "/estoque.html",
+    "/historico.html",
+    "/relatorio.html",
+)
 
 
 def test_paginas_internas_tem_menu_com_a_pagina_atual_marcada(cliente):

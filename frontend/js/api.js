@@ -32,6 +32,37 @@ export async function chamarApi(caminho, { metodo = "GET", dados, irParaLoginSe4
     opcoes.body = JSON.stringify(dados);
   }
 
+  const resposta = await pedir(caminho, opcoes, irParaLoginSe401);
+  if (resposta.status === 204) {
+    return null; // "deu certo, sem conteúdo" (ex.: logout)
+  }
+  try {
+    return await resposta.json();
+  } catch {
+    throw new ErroDaApi("O servidor mandou uma resposta inesperada. Tente de novo em instantes.", resposta.status);
+  }
+}
+
+/**
+ * Baixa um arquivo da API (ex.: o relatório em Excel).
+ *
+ * Devolve { conteudo, nomeDoArquivo }: o conteúdo como Blob e o nome que o
+ * servidor sugeriu. Os erros são os mesmos de chamarApi(), em português.
+ */
+export async function baixarArquivo(caminho) {
+  const resposta = await pedir(caminho, { headers: { Accept: "*/*" } }, true);
+  // Content-Disposition: attachment; filename="relatorio-estoque-2026-03.xlsx"
+  const disposicao = resposta.headers.get("Content-Disposition") ?? "";
+  const nomeDoArquivo = disposicao.match(/filename="([^"]+)"/)?.[1] ?? "arquivo";
+  try {
+    return { conteudo: await resposta.blob(), nomeDoArquivo };
+  } catch {
+    throw new ErroDaApi("O download foi interrompido. Tente de novo.", 0);
+  }
+}
+
+/** Faz o pedido e trata os erros (rede, 401, outros); devolve a resposta se deu certo. */
+async function pedir(caminho, opcoes, irParaLoginSe401) {
   let resposta;
   try {
     resposta = await fetch(caminho, opcoes);
@@ -48,14 +79,7 @@ export async function chamarApi(caminho, { metodo = "GET", dados, irParaLoginSe4
     const { mensagem, erros } = await lerErro(resposta);
     throw new ErroDaApi(mensagem, resposta.status, erros);
   }
-  if (resposta.status === 204) {
-    return null; // "deu certo, sem conteúdo" (ex.: logout)
-  }
-  try {
-    return await resposta.json();
-  } catch {
-    throw new ErroDaApi("O servidor mandou uma resposta inesperada. Tente de novo em instantes.", resposta.status);
-  }
+  return resposta;
 }
 
 /** Leva para a tela de login, lembrando a página atual para voltar depois. */

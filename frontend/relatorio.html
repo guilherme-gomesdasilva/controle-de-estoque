@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/relatorio.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Controle de Estoque</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/">Início</a>
+      <a href="/produtos.html">Produtos</a>
+      <a href="/movimentacoes.html">Movimentações</a>
+      <a href="/estoque.html">Estoque</a>
+      <a href="/historico.html">Histórico</a>
+      <a href="/relatorio.html" aria-current="page">Relatório</a>
+    </nav>
+    <div class="usuario" data-so-com-login hidden>
+      <span data-nome-do-usuario></span>
+      <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="aviso-da-pagina" class="aviso aviso-erro conteudo" role="alert"></p>
+
+  <main class="conteudo" data-so-com-login hidden>
+    <h1>Relatório do mês</h1>
+
+    <form id="formulario-relatorio" class="cartao-formulario" novalidate>
+      <p id="aviso-do-formulario" class="aviso aviso-erro" role="alert"></p>
+      <p id="aviso-de-sucesso" class="aviso aviso-sucesso" role="status"></p>
+      <p id="andamento" class="visualmente-escondido" role="status"></p>
+
+      <p>Uma planilha do Excel com três abas:</p>
+      <ul class="lista-explicativa">
+        <li><strong>Resumo:</strong> por produto, o estoque no início e no fim do mês, entradas, saídas, perdas e ajustes, o valor vendido e o custo das perdas.</li>
+        <li><strong>Movimentações:</strong> tudo o que foi registrado no mês.</li>
+        <li><strong>Perdas por motivo:</strong> quantidade e custo de cada motivo.</li>
+      </ul>
+
+      <div class="campos-lado-a-lado">
+        <div class="campo" data-campo="mes">
+          <label for="mes">Mês</label>
+          <select id="mes" name="mes">
+            <option value="1">Janeiro</option>
+            <option value="2">Fevereiro</option>
+            <option value="3">Março</option>
+            <option value="4">Abril</option>
+            <option value="5">Maio</option>
+            <option value="6">Junho</option>
+            <option value="7">Julho</option>
+            <option value="8">Agosto</option>
+            <option value="9">Setembro</option>
+            <option value="10">Outubro</option>
+            <option value="11">Novembro</option>
+            <option value="12">Dezembro</option>
+          </select>
+          <p id="erro-mes" class="erro-do-campo"></p>
+        </div>
+        <div class="campo" data-campo="ano">
+          <label for="ano">Ano</label>
+          <input id="ano" name="ano" type="number" min="2000" max="2100" step="1"
+                 inputmode="numeric" autocomplete="off" required>
+          <p id="erro-ano" class="erro-do-campo"></p>
+        </div>
+      </div>
+      <p class="dica-do-campo">O mês segue o horário de Brasília.</p>
+
+      <button id="botao-baixar" class="botao" type="submit">Baixar relatório (.xlsx)</button>
+    </form>
+  </main>
+</body>
+</html>
