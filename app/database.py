@@ -16,13 +16,21 @@ from sqlalchemy.pool import StaticPool
 from app.config import ConfiguracoesBanco
 
 
-def _ativar_chaves_estrangeiras(conexao_dbapi, _registro_conexao) -> None:
-    # O SQLite, por padrão, NÃO verifica chaves estrangeiras (por exemplo,
-    # deixaria criar uma movimentação de um produto que não existe).
-    # Este comando liga essa verificação em cada nova conexão.
+def _minusculas(texto: str | None) -> str | None:
+    return None if texto is None else texto.lower()
+
+
+def _configurar_conexao_sqlite(conexao_dbapi, _registro_conexao) -> None:
+    """Ajustes feitos em cada nova conexão com o SQLite."""
+    # 1. O SQLite, por padrão, NÃO verifica chaves estrangeiras (por exemplo,
+    #    deixaria criar uma movimentação de um produto que não existe).
     cursor = conexao_dbapi.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
+    # 2. O lower() do SQLite só conhece A-Z: lower('PELÍCULAS') dá 'pelÍculas'.
+    #    Trocamos pelo lower() do Python, que conhece acentos, para as buscas
+    #    sem diferenciar maiúsculas funcionarem igual ao PostgreSQL.
+    conexao_dbapi.create_function("lower", 1, _minusculas, deterministic=True)
 
 
 def criar_engine(database_url: str) -> Engine:
@@ -45,7 +53,7 @@ def criar_engine(database_url: str) -> Engine:
         opcoes["poolclass"] = StaticPool
 
     engine = create_engine(url, **opcoes)
-    event.listen(engine, "connect", _ativar_chaves_estrangeiras)
+    event.listen(engine, "connect", _configurar_conexao_sqlite)
     return engine
 
 

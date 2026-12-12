@@ -63,5 +63,14 @@ class Produto(Base):
             )
         return valor
 
+    @property
+    def abaixo_do_minimo(self) -> bool:
+        """True quando o estoque está abaixo do mínimo (aparece no alerta).
+
+        "Abaixo" mesmo: com mínimo 5, o alerta aparece com 4 unidades, não com 5.
+        Assim, um produto com mínimo 0 e estoque 0 não gera alerta.
+        """
+        return self.estoque_atual < self.estoque_minimo
+
     def __repr__(self) -> str:
         return f"<Produto id={self.id} codigo_interno={self.codigo_interno!r} nome={self.nome!r}>"

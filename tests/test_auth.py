@@ -159,3 +159,10 @@ def test_logout_apaga_o_cookie(cliente_logado):
 
 def test_logout_sem_estar_logado_tambem_funciona(cliente):
     assert cliente.post("/api/auth/logout").status_code == 204
+
+
+def test_login_recusa_caractere_nulo_no_usuario(cliente):
+    resposta = fazer_login(cliente, nome_usuario="maria\x00")
+
+    assert resposta.status_code == 422
+    assert "nome_usuario: contém um caractere inválido" in resposta.json()["detail"]

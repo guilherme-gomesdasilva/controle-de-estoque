@@ -44,3 +44,8 @@ def test_banco_em_arquivo_nao_usa_conexao_compartilhada(tmp_path):
     assert not isinstance(engine.pool, StaticPool)
 
     engine.dispose()
+
+
+def test_lower_do_sqlite_conhece_acentos(sessao):
+    assert sessao.execute(text("SELECT lower('PELÍCULAS ÇÃO')")).scalar_one() == "películas ção"
+    assert sessao.execute(text("SELECT lower(NULL)")).scalar_one() is None

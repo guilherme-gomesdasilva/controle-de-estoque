@@ -25,6 +25,7 @@ TRADUCOES = {
     "less_than_equal": "deve ser menor ou igual a {le}",
     "json_invalid": "o corpo da requisição não é um JSON válido",
     "model_attributes_type": "formato inválido",
+    "extra_forbidden": "campo não permitido",
 }
 
 
@@ -33,8 +34,12 @@ def traduzir_erro(erro: dict) -> dict:
     # "loc" diz onde está o erro, ex.: ("body", "senha"). O primeiro item é a
     # origem (body, query...), então o nome do campo é o resto.
     campo = ".".join(str(parte) for parte in erro["loc"][1:]) or "requisição"
-    modelo = TRADUCOES.get(erro["type"], "valor inválido")
-    mensagem = modelo.format(**erro.get("ctx", {}))
+    if erro["type"] == "value_error":
+        # Erro levantado pelos nossos validadores: a mensagem já está em português.
+        mensagem = str(erro["ctx"]["error"])
+    else:
+        modelo = TRADUCOES.get(erro["type"], "valor inválido")
+        mensagem = modelo.format(**erro.get("ctx", {}))
     return {"campo": campo, "mensagem": mensagem}
 
 
