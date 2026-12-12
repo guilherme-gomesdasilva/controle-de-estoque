@@ -3,7 +3,6 @@
 - `engine`: a "porta de entrada" para o banco (sabe como se conectar).
 - `SessionLocal`: fábrica de sessões. Uma sessão é uma conversa com o banco,
   na qual fazemos consultas e salvamos alterações (commit).
-- `Base`: classe mãe de todas as tabelas (models).
 - `get_db`: dependência do FastAPI que entrega uma sessão para cada requisição
   e a fecha no final.
 """
@@ -11,14 +10,10 @@
 from collections.abc import Iterator
 
 from sqlalchemy import Engine, create_engine, event, make_url
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.config import obter_configuracoes
-
-
-class Base(DeclarativeBase):
-    """Classe mãe das tabelas. Os models herdam dela."""
+from app.config import ConfiguracoesBanco
 
 
 def _ativar_chaves_estrangeiras(conexao_dbapi, _registro_conexao) -> None:
@@ -54,7 +49,10 @@ def criar_engine(database_url: str) -> Engine:
     return engine
 
 
-engine = criar_engine(obter_configuracoes().database_url)
+# Só precisa do endereço do banco (não da SECRET_KEY). Assim o Alembic pode
+# usar este arquivo. create_engine não conecta ainda: a conexão só é aberta
+# na primeira consulta.
+engine = criar_engine(ConfiguracoesBanco().database_url)
 SessionLocal = sessionmaker(bind=engine)
 
 

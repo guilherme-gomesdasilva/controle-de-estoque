@@ -62,7 +62,9 @@ sistema e funcionamento offline.
   - `frontend/`: páginas estáticas
   - `tests/`: testes
 - Toda regra de negócio tem pelo menos um teste.
-- Mudança no banco **sempre** por migração Alembic, nunca à mão.
+- Mudança no banco **sempre** por migração Alembic, nunca à mão. Revise todo
+  arquivo gerado (veja `alembic/README`); em especial, padrão de booleano é
+  `sa.true()`/`sa.false()`, nunca `sa.text('1')`, que quebra no PostgreSQL.
 - Dependências com versão fixa (`==`) no `requirements.txt`; só adicionar o que
   for usado.
 

@@ -3,6 +3,11 @@
 Os valores vêm das variáveis de ambiente ou do arquivo .env (nessa ordem
 de prioridade). Assim, o mesmo código roda no seu computador (SQLite) e em
 produção (PostgreSQL), mudando só a configuração, nunca o código.
+
+São duas classes:
+- `ConfiguracoesBanco`: só o necessário para falar com o banco. É o que o
+  Alembic (migrações) usa, e ele não precisa da SECRET_KEY.
+- `Configuracoes`: tudo o que a aplicação web precisa (banco + SECRET_KEY).
 """
 
 from functools import lru_cache
@@ -13,7 +18,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 TAMANHO_MINIMO_SECRET_KEY = 32
 
 
-class Configuracoes(BaseSettings):
+class ConfiguracoesBanco(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -27,6 +32,8 @@ class Configuracoes(BaseSettings):
     # Endereço do banco. Padrão: um arquivo SQLite na pasta do projeto.
     database_url: str = "sqlite:///./estoque.db"
 
+
+class Configuracoes(ConfiguracoesBanco):
     # Chave usada para assinar o login. Não tem um valor de exemplo de propósito:
     # uma chave "de exemplo" esquecida em produção deixaria o login inseguro.
     # Se ela não for informada, fica vazia e o validador abaixo recusa com uma

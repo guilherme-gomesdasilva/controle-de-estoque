@@ -1,0 +1,15 @@
+Migrações do banco (Alembic).
+
+Cada arquivo em versions/ é um passo na evolução da estrutura do banco.
+Comandos (com o .venv ativado):
+  alembic upgrade head                             aplica todas as migrações
+  alembic revision --autogenerate -m "descricao"   cria uma migração nova a partir dos models
+  alembic downgrade -1                             desfaz a última migração
+Sempre revise o arquivo gerado antes de aplicar.
+
+Ao revisar uma migração gerada, confira principalmente:
+- Padrão de coluna booleana: o Alembic, rodando no SQLite, escreve
+  sa.text('1') ou sa.text('0'). O PostgreSQL recusa isso. Troque por
+  sa.true() ou sa.false(). (O teste tests/test_migracoes.py avisa se esquecer.)
+- Para ver o SQL que vai rodar no PostgreSQL, sem precisar de um:
+  $env:DATABASE_URL="postgresql+psycopg://u:s@localhost/db"; alembic upgrade head --sql

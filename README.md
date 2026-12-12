@@ -37,10 +37,13 @@ Copy-Item .env.example .env
 #    Gere uma chave secreta e cole no .env, na linha SECRET_KEY=
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 
-# 4. Rodar os testes
+# 4. Criar/atualizar as tabelas do banco (aplica as migrações do Alembic)
+alembic upgrade head
+
+# 5. Rodar os testes
 pytest -v
 
-# 5. Subir o servidor
+# 6. Subir o servidor
 uvicorn app.main:app --reload
 ```
 

@@ -15,7 +15,8 @@ from collections.abc import Iterator  # noqa: E402  (import depois de definir o 
 import pytest  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app.database import Base, criar_engine  # noqa: E402
+from app.database import criar_engine  # noqa: E402
+from app.models import Base  # noqa: E402
 
 
 @pytest.fixture
