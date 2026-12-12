@@ -46,10 +46,10 @@ def test_upgrade_cria_e_downgrade_apaga_as_tabelas(url_banco_temporario):
     engine = criar_engine(url_banco_temporario)
 
     command.upgrade(config, "head")
-    assert "usuarios" in inspect(engine).get_table_names()
+    assert {"usuarios", "produtos"} <= set(inspect(engine).get_table_names())
 
     command.downgrade(config, "base")
-    assert "usuarios" not in inspect(engine).get_table_names()
+    assert {"usuarios", "produtos"}.isdisjoint(inspect(engine).get_table_names())
 
     engine.dispose()
 
@@ -109,3 +109,21 @@ def test_migracoes_ligam_autoincrement_em_usuarios_no_sqlite(url_banco_temporari
 
     engine.dispose()
     assert "AUTOINCREMENT" in sql_da_tabela
+
+
+def test_sql_do_postgresql_tem_as_regras_de_valores_nao_negativos():
+    # O teste de "migrações em dia com os models" não compara CHECKs;
+    # por isso conferimos aqui que eles estão no SQL de produção.
+    saida_sql = io.StringIO()
+    config = criar_config_alembic("postgresql+psycopg://usuario:senha@localhost/banco", saida_sql)
+
+    command.upgrade(config, "head", sql=True)
+
+    sql = saida_sql.getvalue()
+    for regra in [
+        "CONSTRAINT ck_produtos_custo_nao_negativo CHECK (custo_centavos >= 0)",
+        "CONSTRAINT ck_produtos_preco_nao_negativo CHECK (preco_venda_centavos >= 0)",
+        "CONSTRAINT ck_produtos_estoque_minimo_nao_negativo CHECK (estoque_minimo >= 0)",
+        "CONSTRAINT ck_produtos_estoque_atual_nao_negativo CHECK (estoque_atual >= 0)",
+    ]:
+        assert regra in sql

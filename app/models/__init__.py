@@ -5,6 +5,7 @@ Todo model novo precisa ser importado aqui. Assim, quem importa `app.models`
 """
 
 from app.models.base import Base
+from app.models.produto import Produto
 from app.models.usuario import Usuario
 
-__all__ = ["Base", "Usuario"]
+__all__ = ["Base", "Produto", "Usuario"]
