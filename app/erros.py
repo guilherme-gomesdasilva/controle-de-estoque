@@ -26,6 +26,11 @@ TRADUCOES = {
     "json_invalid": "o corpo da requisição não é um JSON válido",
     "model_attributes_type": "formato inválido",
     "extra_forbidden": "campo não permitido",
+    "enum": "use um destes valores: {expected}",
+    "date_parsing": "deve ser uma data no formato AAAA-MM-DD",
+    "date_from_datetime_parsing": "deve ser uma data no formato AAAA-MM-DD",
+    "date_type": "deve ser uma data no formato AAAA-MM-DD",
+    "greater_than": "deve ser maior que {gt}",
 }
 
 
@@ -39,7 +44,10 @@ def traduzir_erro(erro: dict) -> dict:
         mensagem = str(erro["ctx"]["error"])
     else:
         modelo = TRADUCOES.get(erro["type"], "valor inválido")
-        mensagem = modelo.format(**erro.get("ctx", {}))
+        detalhes = dict(erro.get("ctx", {}))
+        if "expected" in detalhes:  # lista de valores aceitos, que vem em inglês ("a or b")
+            detalhes["expected"] = str(detalhes["expected"]).replace(" or ", " ou ")
+        mensagem = modelo.format(**detalhes)
     return {"campo": campo, "mensagem": mensagem}
 
 

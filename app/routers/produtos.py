@@ -2,17 +2,21 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencias import usuario_atual
 from app.schemas.produtos import ProdutoAtualizacao, ProdutoCriacao, ProdutoSaida
-from app.schemas.tipos import Texto
+from app.schemas.tipos import ID_MAXIMO, Texto
 from app.services import produtos as servico
 from app.services.produtos import ProdutoNaoEncontrado, ProdutoRepetido
 
 # dependencies=[...]: o login é exigido em todas as rotas deste arquivo.
+# Id do produto na URL (/api/produtos/{produto_id}). O limite evita mandar ao
+# banco um número maior do que a coluna aceita (o que daria erro 500).
+IdProduto = Annotated[int, Path(ge=1, le=ID_MAXIMO)]
+
 router = APIRouter(prefix="/api/produtos", tags=["produtos"], dependencies=[Depends(usuario_atual)])
 
 
@@ -52,7 +56,7 @@ def criar(dados: ProdutoCriacao, sessao: Session = Depends(get_db)) -> ProdutoSa
 
 
 @router.get("/{produto_id}")
-def obter(produto_id: int, sessao: Session = Depends(get_db)) -> ProdutoSaida:
+def obter(produto_id: IdProduto, sessao: Session = Depends(get_db)) -> ProdutoSaida:
     try:
         return servico.obter_produto(sessao, produto_id)
     except ProdutoNaoEncontrado as erro:
@@ -60,7 +64,7 @@ def obter(produto_id: int, sessao: Session = Depends(get_db)) -> ProdutoSaida:
 
 
 @router.put("/{produto_id}")
-def atualizar(produto_id: int, dados: ProdutoAtualizacao, sessao: Session = Depends(get_db)) -> ProdutoSaida:
+def atualizar(produto_id: IdProduto, dados: ProdutoAtualizacao, sessao: Session = Depends(get_db)) -> ProdutoSaida:
     """Edita o produto. O estoque atual não pode ser editado aqui (só por movimentações)."""
     try:
         return servico.atualizar_produto(sessao, produto_id, dados)

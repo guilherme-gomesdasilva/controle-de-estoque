@@ -11,8 +11,12 @@ qualquer erro. Por isso, chame-a com uma sessão SEM alterações pendentes: ela
 seriam confirmadas (ou descartadas) junto com a movimentação.
 """
 
+from datetime import date
+
 from sqlalchemy import func, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
+
+from app.datas import fim_do_dia_em_utc, inicio_do_dia_em_utc
 
 from app.models import MotivoPerda, Movimentacao, Produto, TipoMovimentacao, Usuario
 from app.services.produtos import ProdutoNaoEncontrado
@@ -36,6 +40,10 @@ class EstoqueInsuficiente(MovimentacaoInvalida):
 
 class ProdutoDesativado(MovimentacaoInvalida):
     """Produto desativado não recebe movimentações."""
+
+
+class FiltroInvalido(ValueError):
+    """Filtro do histórico sem sentido (ex.: data final antes da inicial)."""
 
 
 def registrar_movimentacao(
@@ -225,3 +233,45 @@ def estoque_pelas_movimentacoes(sessao: Session, produto_id: int) -> int:
         Movimentacao.produto_id == produto_id
     )
     return sessao.scalar(consulta)
+
+
+def listar_movimentacoes(
+    sessao: Session,
+    data_inicio: date | None = None,
+    data_fim: date | None = None,
+    produto_id: int | None = None,
+    tipo: TipoMovimentacao | None = None,
+    pagina: int = 1,
+    por_pagina: int = 50,
+) -> tuple[list[Movimentacao], int]:
+    """Histórico de movimentações, das mais recentes para as mais antigas.
+
+    As datas são dias no horário da loja (Brasília) e incluem o dia inteiro:
+    de 01/03 a 31/03 pega desde 01/03 00:00 até 31/03 23:59:59.
+    Devolve (movimentações da página pedida, total que atende aos filtros).
+    """
+    if data_inicio and data_fim and data_fim < data_inicio:
+        raise FiltroInvalido("A data final não pode ser anterior à data inicial.")
+
+    filtros = []
+    if data_inicio:
+        filtros.append(Movimentacao.criado_em >= inicio_do_dia_em_utc(data_inicio))
+    if data_fim:
+        filtros.append(Movimentacao.criado_em < fim_do_dia_em_utc(data_fim))
+    if produto_id is not None:
+        filtros.append(Movimentacao.produto_id == produto_id)
+    if tipo is not None:
+        filtros.append(Movimentacao.tipo == tipo)
+
+    total = sessao.scalar(select(func.count()).select_from(Movimentacao).where(*filtros))
+    consulta = (
+        select(Movimentacao)
+        .where(*filtros)
+        .order_by(Movimentacao.criado_em.desc(), Movimentacao.id.desc())
+        .offset((pagina - 1) * por_pagina)
+        .limit(por_pagina)
+        # Carrega produtos e usuários da página numa consulta só, em vez de
+        # uma consulta por movimentação.
+        .options(selectinload(Movimentacao.produto), selectinload(Movimentacao.usuario))
+    )
+    return list(sessao.scalars(consulta)), total

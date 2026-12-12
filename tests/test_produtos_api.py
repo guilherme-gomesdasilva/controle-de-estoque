@@ -364,3 +364,11 @@ def test_repeticao_barrada_so_pelo_banco_vira_409_em_portugues(
 
     assert resposta.status_code == 409
     assert resposta.json() == {"detail": mensagem}
+
+
+@pytest.mark.parametrize("metodo", ["get", "put"])
+def test_id_gigante_na_url_responde_422_e_nao_500(cliente_logado, metodo):
+    resposta = getattr(cliente_logado, metodo)(f"/api/produtos/{2**31}", **({"json": {}} if metodo == "put" else {}))
+
+    assert resposta.status_code == 422
+    assert "produto_id: deve ser menor ou igual a 2147483647" in resposta.json()["detail"]
