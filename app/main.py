@@ -4,9 +4,13 @@ Aqui criamos o objeto FastAPI e registramos as rotas.
 Para rodar:  uvicorn app.main:app --reload
 """
 
-from fastapi import FastAPI
-from fastapi.exceptions import RequestValidationError
+from pathlib import Path
 
+from fastapi import FastAPI, HTTPException, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
+
+from app.cabecalhos import registrar_cabecalhos_de_seguranca
 from app.config import obter_configuracoes
 from app.erros import tratar_erro_de_validacao
 from app.routers import auth, estoque, movimentacoes, produtos, relatorios, saude
@@ -24,9 +28,27 @@ app = FastAPI(
 # Erros de validação (dados errados na requisição) com mensagens em português.
 app.add_exception_handler(RequestValidationError, tratar_erro_de_validacao)
 
+# Cabeçalhos de segurança em todas as respostas (veja app/cabecalhos.py).
+registrar_cabecalhos_de_seguranca(app)
+
 app.include_router(saude.router)
 app.include_router(auth.router)
 app.include_router(produtos.router)
 app.include_router(movimentacoes.router)
 app.include_router(estoque.router)
 app.include_router(relatorios.router)
+
+
+# Qualquer outro endereço começando com /api/ não existe. Sem esta rota, ele
+# cairia nas páginas do frontend (abaixo) e a resposta não seria o JSON de
+# erro de sempre (um POST, por exemplo, viraria "método não permitido").
+@app.api_route("/api/{caminho:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+def api_inexistente(caminho: str) -> None:
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Endereço da API não encontrado.")
+
+# As páginas (HTML, CSS e JS) são servidas pelo próprio FastAPI, no mesmo
+# endereço da API: um processo só, e o cookie de login funciona sem
+# configuração extra. Precisa vir DEPOIS das rotas: o "/" pega tudo o que
+# nenhuma rota acima pegou. html=True faz "/" abrir o index.html.
+PASTA_FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/", StaticFiles(directory=PASTA_FRONTEND, html=True), name="frontend")

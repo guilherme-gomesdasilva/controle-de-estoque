@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/inicio.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Controle de Estoque</a>
+    <div class="usuario" data-so-com-login hidden>
+      <span data-nome-do-usuario></span>
+      <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="aviso-da-pagina" class="aviso aviso-erro conteudo" role="alert"></p>
+
+  <!-- hidden + data-so-com-login: só aparece depois que o login é confirmado (veja js/pagina.js). -->
+  <main class="conteudo" data-so-com-login hidden>
+    <h1>Olá, <span data-nome-do-usuario></span>!</h1>
+    <p>As telas de produtos, movimentações, estoque e relatório chegam nas próximas etapas.</p>
+  </main>
+</body>
+</html>

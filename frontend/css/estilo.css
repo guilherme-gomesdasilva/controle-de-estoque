@@ -1,0 +1,206 @@
+/* Estilo base de todas as páginas.
+   Simples de propósito: uma coluna, letras legíveis, bom no celular. */
+
+/* --- Cores e medidas (mude aqui para mudar o site todo) --- */
+:root {
+  --cor-fundo: #f4f6f8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #52606d;
+  --cor-borda: #767676; /* contraste suficiente para a borda dos campos */
+  --cor-principal: #0b57d0;
+  --cor-principal-escura: #0842a0;
+  --cor-erro: #b3261e;
+  --cor-erro-fundo: #fce8e6;
+  --raio: 0.5rem;
+  --espaco: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin-block: 0 var(--espaco);
+}
+
+[hidden] {
+  display: none !important; /* garante que "hidden" vença qualquer display do CSS */
+}
+
+/* --- Foco visível em tudo que se usa pelo teclado --- */
+:focus-visible {
+  outline: 3px solid var(--cor-principal);
+  outline-offset: 2px;
+}
+
+/* --- Formulários --- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-end: 1.25rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  font-size: max(1rem, 1em); /* 16px ou mais: evita o zoom automático do iPhone */
+}
+
+input,
+select,
+textarea {
+  min-height: 48px; /* área de toque confortável */
+  padding: 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: inherit;
+  width: 100%;
+}
+
+/* Borda vermelha só depois que a pessoa mexeu no campo (não ao abrir a página). */
+:is(input, select, textarea):user-invalid {
+  border-color: var(--cor-erro);
+}
+
+/* --- Botões --- */
+.botao {
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--cor-principal);
+  border-radius: var(--raio);
+  background: var(--cor-principal);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--cor-principal-escura);
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.botao-secundario {
+  background: transparent;
+  color: var(--cor-principal);
+}
+
+.botao-secundario:hover {
+  background: var(--cor-fundo);
+}
+
+.botao-texto {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--cor-principal);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- Avisos --- */
+.aviso {
+  padding: 0.75rem;
+  border-radius: var(--raio);
+  margin-block: 0 var(--espaco);
+}
+
+.aviso:empty {
+  display: none; /* o aviso fica na página, mas só aparece quando tem texto */
+}
+
+.aviso-erro {
+  color: var(--cor-erro);
+  background: var(--cor-erro-fundo);
+  border-inline-start: 4px solid var(--cor-erro); /* não depende só da cor */
+}
+
+/* --- Tela de login --- */
+.pagina-login {
+  display: grid;
+  place-items: start center;
+  padding: var(--espaco);
+}
+
+.cartao {
+  width: 100%;
+  max-width: 24rem;
+  margin-block-start: 8vh;
+  padding: 1.5rem;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.cartao .botao[type="submit"] {
+  width: 100%;
+}
+
+.subtitulo,
+.dica {
+  color: var(--cor-texto-suave);
+}
+
+.dica {
+  font-size: 0.875rem;
+  margin-block-end: 0;
+}
+
+/* --- Páginas internas --- */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem var(--espaco);
+  padding: 0.5rem var(--espaco);
+  background: var(--cor-superficie);
+  border-block-end: 1px solid #dde2e6;
+}
+
+.marca {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere; /* nome longo sem espaços quebra a linha em vez de alargar a tela */
+}
+
+.conteudo {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: 1.5rem var(--espaco);
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="pagina-login">
+  <main class="cartao">
+    <h1>Controle de Estoque</h1>
+    <p class="subtitulo">Entre com seu usuário e senha.</p>
+
+    <!-- method="post": se o JavaScript falhar, a senha nunca vai parar na
+         barra de endereço (o padrão, GET, colocaria a senha na URL). -->
+    <form id="formulario-login" method="post">
+      <div class="campo">
+        <label for="nome_usuario">Usuário</label>
+        <input id="nome_usuario" name="nome_usuario" type="text" required maxlength="50"
+               autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+               enterkeyhint="next">
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" required maxlength="128"
+               autocomplete="current-password" enterkeyhint="go">
+        <button id="mostrar-senha" class="botao-texto" type="button" aria-pressed="false"
+                aria-controls="senha">Mostrar senha</button>
+      </div>
+
+      <p id="aviso" class="aviso aviso-erro" role="alert"></p>
+
+      <button id="botao-entrar" class="botao" type="submit">Entrar</button>
+    </form>
+
+    <p class="dica">Esqueceu a senha? Peça para quem administra o sistema criar uma nova.</p>
+  </main>
+</body>
+</html>
