@@ -1,10 +1,10 @@
 // Tela de movimentações: registrar entrada, saída, perda ou ajuste.
 
 import { chamarApi } from "./api.js";
-import { celula, texto } from "./elementos.js";
 import { limparErros, marcarCampo, mostrarErrosNosCampos } from "./formulario.js";
 import { iniciarPaginaProtegida, mostrarMensagem } from "./pagina.js";
-import { NOMES_DOS_MOTIVOS, NOMES_DOS_TIPOS, formatarDataHora, quantidadeComSinal } from "./textos.js";
+import { linhaDaMovimentacao } from "./linha-movimentacao.js";
+import { NOMES_DOS_TIPOS, quantidadeComSinal } from "./textos.js";
 
 const formulario = document.querySelector("#formulario-movimentacao");
 const buscaProduto = document.querySelector("#busca-produto");
@@ -35,6 +35,8 @@ let ultimoPedidoRecentes = 0;
 // Vindo de outra tela com ?produto_id=5, esse produto já começa escolhido
 // (só na primeira vez que a lista é montada).
 let produtoPedidoNaUrl = new URLSearchParams(location.search).get("produto_id");
+// Da mesma forma, ?tipo=entrada já marca o tipo (ex.: "Registrar entrada" na tela de estoque).
+const tipoPedidoNaUrl = new URLSearchParams(location.search).get("tipo");
 
 if (await iniciarPaginaProtegida()) {
   formulario.addEventListener("change", atualizarCamposVisiveis);
@@ -43,6 +45,7 @@ if (await iniciarPaginaProtegida()) {
   buscaProduto.addEventListener("input", () => preencherProdutos());
   buscaProduto.addEventListener("keydown", escolherComEnter);
   seletorProduto.addEventListener("change", mostrarEstoqueDoProduto);
+  if (Object.hasOwn(EXPLICACOES, tipoPedidoNaUrl ?? "")) formulario.tipo.value = tipoPedidoNaUrl;
   atualizarCamposVisiveis();
   await Promise.all([carregarProdutos(), carregarRecentes()]);
 }
@@ -259,30 +262,4 @@ async function carregarRecentes() {
   } catch (erro) {
     if (estePedido === ultimoPedidoRecentes) mostrarMensagem(avisoDaPagina, erro.message);
   }
-}
-
-function linhaDaMovimentacao(m) {
-  const linha = document.createElement("tr");
-  const numero = document.createElement("th");
-  numero.scope = "row";
-  numero.textContent = `nº ${m.id}`;
-  numero.className = "sem-quebra";
-
-  const detalhes = [];
-  if (m.motivo_perda) detalhes.push(NOMES_DOS_MOTIVOS[m.motivo_perda]);
-  if (m.movimentacao_corrigida_id) detalhes.push(`corrige o nº ${m.movimentacao_corrigida_id}`);
-  if (m.observacao) detalhes.push(m.observacao);
-
-  linha.append(
-    numero,
-    celula("Quando", texto("span", formatarDataHora(m.criado_em), "sem-quebra")),
-    celula("Produto", m.produto.nome),
-    celula("Tipo", NOMES_DOS_TIPOS[m.tipo]),
-    // Cor só no número (não no rótulo do celular): verde entra, vermelho sai.
-    celula("Quantidade", texto("span", quantidadeComSinal(m.quantidade), m.quantidade > 0 ? "valor-positivo" : "valor-negativo")),
-    celula("Estoque após", String(m.estoque_apos)),
-    celula("Feita por", m.usuario.nome),
-    celula("Detalhes", detalhes.join(" · ") || "—"),
-  );
-  return linha;
 }

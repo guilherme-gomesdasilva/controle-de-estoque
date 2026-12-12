@@ -29,6 +29,11 @@ from app.main import PASTA_FRONTEND
         ("/js/movimentacoes.js", "javascript"),
         ("/js/textos.js", "javascript"),
         ("/js/elementos.js", "javascript"),
+        ("/js/linha-movimentacao.js", "javascript"),
+        ("/estoque.html", "text/html"),
+        ("/js/estoque.js", "javascript"),
+        ("/historico.html", "text/html"),
+        ("/js/historico.js", "javascript"),
     ],
 )
 def test_arquivos_do_frontend_sao_servidos(cliente, caminho, tipo):
@@ -110,9 +115,20 @@ def test_paginas_nao_tem_javascript_embutido():
         assert not re.search(r"\son[a-z]+=", html), pagina.name
 
 
+PAGINAS_INTERNAS = ("/", "/produtos.html", "/movimentacoes.html", "/estoque.html", "/historico.html")
+
+
 def test_paginas_internas_tem_menu_com_a_pagina_atual_marcada(cliente):
-    for caminho in ("/", "/produtos.html", "/movimentacoes.html"):
+    for caminho in PAGINAS_INTERNAS:
         html = cliente.get(caminho).text
         links_atuais = [link for link in re.findall(r"<a\b[^>]*>", html) if 'aria-current="page"' in link]
         assert len(links_atuais) == 1, caminho
         assert f'href="{caminho}"' in links_atuais[0], caminho
+
+
+def test_menu_e_igual_em_todas_as_paginas_internas(cliente):
+    # Quem cria uma página nova precisa lembrar de pôr o link em todas as outras.
+    for caminho in PAGINAS_INTERNAS:
+        html = cliente.get(caminho).text
+        menu = re.search(r'<nav class="menu".*?</nav>', html, re.DOTALL).group()
+        assert re.findall(r'href="([^"]+)"', menu) == list(PAGINAS_INTERNAS), caminho

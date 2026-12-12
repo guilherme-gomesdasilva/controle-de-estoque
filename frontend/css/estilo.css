@@ -569,3 +569,61 @@ textarea {
   color: var(--cor-erro);
   font-weight: 600;
 }
+
+/* --- Telas de estoque e histórico --- */
+.secao {
+  margin-block-end: 2.5rem;
+}
+
+/* Link com cara de botão (ex.: "Registrar entrada"). */
+a.botao {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.etiqueta-erro {
+  color: var(--cor-erro);
+  background: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro);
+}
+
+.etiqueta-ok {
+  color: #146c2e;
+  background: #e6f4ea;
+  border: 1px solid #146c2e;
+}
+
+/* As etiquetas da coluna "Situação" não precisam de espaço à esquerda. */
+td .etiqueta:first-child,
+td .rotulo-celular + .etiqueta {
+  margin-inline-start: 0;
+}
+
+.filtros-largura-toda {
+  flex-basis: 100%;
+}
+
+.filtros .botao-texto {
+  align-self: flex-end;
+  margin-block-end: 1.25rem;
+}
+
+.resumo {
+  color: var(--cor-texto-suave);
+}
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco);
+  margin-block: var(--espaco);
+}

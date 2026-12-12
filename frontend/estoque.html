@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estoque · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/estoque.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Controle de Estoque</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/">Início</a>
+      <a href="/produtos.html">Produtos</a>
+      <a href="/movimentacoes.html">Movimentações</a>
+      <a href="/estoque.html" aria-current="page">Estoque</a>
+      <a href="/historico.html">Histórico</a>
+    </nav>
+    <div class="usuario" data-so-com-login hidden>
+      <span data-nome-do-usuario></span>
+      <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="aviso-da-pagina" class="aviso aviso-erro conteudo" role="alert"></p>
+
+  <main class="conteudo" data-so-com-login hidden>
+    <h1>Estoque</h1>
+
+    <!-- Primeiro o que precisa de atenção: produtos abaixo do mínimo. -->
+    <section class="secao" aria-labelledby="titulo-alertas">
+      <h2 id="titulo-alertas">Repor estoque</h2>
+      <p id="sem-alertas" class="aviso aviso-sucesso" hidden>Nenhum produto abaixo do estoque mínimo.</p>
+      <div id="caixa-alertas" class="tabela-com-rolagem" tabindex="0" role="region" aria-labelledby="titulo-alertas" hidden>
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Estoque</th>
+              <th scope="col">Mínimo</th>
+              <th scope="col">Comprar</th>
+              <th scope="col"><span class="visualmente-escondido">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="alertas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="titulo-todos">
+      <h2 id="titulo-todos">Todos os produtos</h2>
+      <search>
+        <form id="filtros" class="filtros">
+          <div class="campo">
+            <label for="busca">Buscar</label>
+            <input id="busca" name="busca" type="search" maxlength="120"
+                   placeholder="Nome, código ou código de barras" enterkeyhint="search">
+          </div>
+          <div class="campo">
+            <label for="filtro-categoria">Categoria</label>
+            <select id="filtro-categoria" name="categoria">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <button class="botao botao-secundario" type="submit">Filtrar</button>
+        </form>
+      </search>
+
+      <p id="aviso-da-lista" class="aviso aviso-erro" role="alert"></p>
+      <p id="lista-vazia" class="lista-vazia" hidden>Nenhum produto encontrado.</p>
+      <div id="caixa-todos" class="tabela-com-rolagem" tabindex="0" role="region" aria-labelledby="titulo-todos">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Estoque</th>
+              <th scope="col">Mínimo</th>
+              <th scope="col">Situação</th>
+              <th scope="col"><span class="visualmente-escondido">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="todos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
