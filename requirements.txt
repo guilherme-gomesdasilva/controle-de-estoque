@@ -1,0 +1,12 @@
+# Dependências do projeto, com versões fixas (==) para que todo mundo
+# instale exatamente as mesmas versões.
+# Cada tarefa nova adiciona aqui só o que passar a usar.
+
+# --- Aplicação ---
+fastapi==0.167.0           # framework web da API
+pydantic==2.14.4           # validação de dados (já vem com o FastAPI; fixado aqui de propósito)
+uvicorn[standard]==0.56.0  # servidor que roda a aplicação
+
+# --- Testes ---
+pytest==9.2.0              # roda os testes
+httpx2==2.18.1             # usado pelo TestClient do FastAPI (substitui o antigo "httpx")
