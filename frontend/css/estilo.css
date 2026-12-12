@@ -204,3 +204,275 @@ textarea {
   margin-inline: auto;
   padding: 1.5rem var(--espaco);
 }
+
+/* --- Menu de navegação ---
+   Poucos links: ficam numa linha que quebra no celular, sem menu escondido. */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.menu a {
+  padding-block: 0.5rem;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.menu a:hover {
+  text-decoration: underline;
+}
+
+/* Página atual: sublinhado grosso + negrito (não depende só da cor). */
+.menu a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+  text-decoration-color: var(--cor-principal);
+}
+
+/* --- Utilitários --- */
+/* Esconde da tela, mas o leitor de tela continua lendo. */
+.visualmente-escondido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.titulo-com-acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco);
+  margin-block-end: var(--espaco);
+}
+
+.titulo-com-acao h1 {
+  margin: 0;
+}
+
+.aviso-sucesso {
+  color: #146c2e;
+  background: #e6f4ea;
+  border-inline-start: 4px solid #146c2e;
+}
+
+.lista-vazia {
+  padding: var(--espaco);
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* --- Campos (extras) --- */
+.dica-do-campo {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.erro-do-campo {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cor-erro);
+}
+
+.erro-do-campo:empty {
+  display: none;
+}
+
+:is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--cor-erro);
+  border-width: 2px;
+}
+
+.opcional {
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Caixa de marcar com o texto ao lado. */
+.campo-caixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+}
+
+.campo-caixa input {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  accent-color: var(--cor-principal);
+}
+
+.campo-caixa .erro-do-campo {
+  flex-basis: 100%;
+}
+
+.campos-lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0 var(--espaco);
+}
+
+.campos-lado-a-lado .campo {
+  margin-block-end: 0.25rem;
+}
+
+.campos-lado-a-lado + .dica-do-campo {
+  margin-block-end: 1.25rem; /* a dica dos dois campos fica junto deles, longe do próximo */
+}
+
+/* --- Filtros --- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 var(--espaco);
+  margin-block-end: var(--espaco);
+}
+
+.filtros .campo {
+  flex: 1 1 12rem;
+}
+
+.filtros .campo-caixa,
+.filtros .botao {
+  margin-block-end: 1.25rem;
+}
+
+/* --- Tabela ---
+   Em tela larga, uma tabela comum. Em tela estreita (celular), cada linha
+   vira um "cartão" com o nome da coluna antes de cada valor. */
+.tabela-com-rolagem {
+  overflow-x: auto;
+  container-type: inline-size;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela :is(th, td) {
+  padding: 0.75rem;
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid #dde2e6;
+}
+
+.tabela thead th {
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.tabela tbody th {
+  font-weight: 600;
+}
+
+.tabela .detalhe {
+  display: block;
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Rótulo de cada valor: só aparece no celular (veja o @container abaixo). */
+.tabela .rotulo-celular {
+  display: none;
+  color: var(--cor-texto-suave);
+}
+
+.tabela tr.desativado {
+  color: var(--cor-texto-suave);
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.etiqueta-alerta {
+  color: #7a4100;
+  background: #fff0d6;
+  border: 1px solid #b26a00;
+}
+
+.botao-pequeno {
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+}
+
+@container (width < 40rem) {
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela th,
+  .tabela td {
+    display: block;
+  }
+
+  .tabela thead {
+    display: none; /* os rótulos aparecem em cada valor, logo abaixo */
+  }
+
+  .tabela tr {
+    padding: 0.5rem 0;
+    border-block-end: 1px solid #dde2e6;
+  }
+
+  .tabela :is(th, td) {
+    padding: 0.25rem 0.75rem;
+    border: 0;
+  }
+
+  .tabela .rotulo-celular {
+    display: inline;
+  }
+}
+
+/* --- Janela de diálogo (formulário de produto) --- */
+dialog {
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: inherit;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.25);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain; /* rolar sobre o fundo escuro não rola a página */
+}
+
+dialog:modal {
+  overscroll-behavior: contain; /* rolar dentro da janela não rola a página */
+}
+
+.botoes-do-dialogo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}

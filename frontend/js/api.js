@@ -10,9 +10,10 @@
 // navegador o envia sozinho em cada pedido. Por isso não há token aqui.
 
 export class ErroDaApi extends Error {
-  constructor(mensagem, status) {
+  constructor(mensagem, status, erros = []) {
     super(mensagem);
     this.status = status; // 0 quando nem deu para falar com o servidor
+    this.erros = erros; // nos erros 422: [{ campo, mensagem }], um por campo errado
   }
 }
 
@@ -44,7 +45,8 @@ export async function chamarApi(caminho, { metodo = "GET", dados, irParaLoginSe4
     throw new ErroDaApi("Sua sessão terminou. Faça login de novo.", 401);
   }
   if (!resposta.ok) {
-    throw new ErroDaApi(await mensagemDeErro(resposta), resposta.status);
+    const { mensagem, erros } = await lerErro(resposta);
+    throw new ErroDaApi(mensagem, resposta.status, erros);
   }
   if (resposta.status === 204) {
     return null; // "deu certo, sem conteúdo" (ex.: logout)
@@ -62,15 +64,16 @@ export function irParaLogin() {
   location.assign(`/login.html?voltar=${encodeURIComponent(voltar)}`);
 }
 
-async function mensagemDeErro(resposta) {
-  // A API sempre responde erros como {"detail": "mensagem em português"}.
+async function lerErro(resposta) {
+  // A API responde erros como {"detail": "mensagem em português"}; nos dados
+  // inválidos (422) vem também "erros", com o problema de cada campo.
   try {
     const corpo = await resposta.json();
     if (typeof corpo.detail === "string") {
-      return corpo.detail;
+      return { mensagem: corpo.detail, erros: Array.isArray(corpo.erros) ? corpo.erros : [] };
     }
   } catch {
     // A resposta não era JSON (ex.: erro no meio do caminho): usa a mensagem genérica.
   }
-  return `Algo deu errado (erro ${resposta.status}). Tente de novo em instantes.`;
+  return { mensagem: `Algo deu errado (erro ${resposta.status}). Tente de novo em instantes.`, erros: [] };
 }

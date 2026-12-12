@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Produtos · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/produtos.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Controle de Estoque</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/">Início</a>
+      <a href="/produtos.html" aria-current="page">Produtos</a>
+    </nav>
+    <div class="usuario" data-so-com-login hidden>
+      <span data-nome-do-usuario></span>
+      <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="aviso-da-pagina" class="aviso aviso-erro conteudo" role="alert"></p>
+
+  <main class="conteudo" data-so-com-login hidden>
+    <div class="titulo-com-acao">
+      <h1>Produtos</h1>
+      <button id="botao-novo" class="botao" type="button">Novo produto</button>
+    </div>
+
+    <p id="aviso-de-sucesso" class="aviso aviso-sucesso" role="status"></p>
+
+    <search>
+      <form id="filtros" class="filtros">
+        <div class="campo">
+          <label for="busca">Buscar</label>
+          <input id="busca" name="busca" type="search" maxlength="120"
+                 placeholder="Nome, código ou código de barras" enterkeyhint="search">
+        </div>
+        <div class="campo">
+          <label for="filtro-categoria">Categoria</label>
+          <select id="filtro-categoria" name="categoria">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="campo-caixa">
+          <input id="mostrar-desativados" name="mostrar_desativados" type="checkbox">
+          <label for="mostrar-desativados">Mostrar desativados</label>
+        </div>
+        <button class="botao botao-secundario" type="submit">Filtrar</button>
+      </form>
+    </search>
+
+    <p id="lista-vazia" class="lista-vazia" hidden>Nenhum produto encontrado.</p>
+
+    <div class="tabela-com-rolagem" tabindex="0" role="region" aria-labelledby="titulo-tabela">
+      <table class="tabela">
+        <caption id="titulo-tabela" class="visualmente-escondido">Lista de produtos</caption>
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Preço</th>
+            <th scope="col">Estoque</th>
+            <th scope="col">Situação</th>
+            <th scope="col"><span class="visualmente-escondido">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Formulário de cadastro e edição, numa janela por cima da página. -->
+  <dialog id="dialogo-produto" aria-labelledby="titulo-dialogo">
+    <form id="formulario-produto" novalidate>
+      <h1 id="titulo-dialogo">Novo produto</h1>
+
+      <p id="aviso-do-formulario" class="aviso aviso-erro" role="alert"></p>
+
+      <div class="campo" data-campo="nome">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" required maxlength="120" autocomplete="off" autofocus>
+        <p id="erro-nome" class="erro-do-campo"></p>
+      </div>
+
+      <div class="campo" data-campo="categoria">
+        <label for="categoria">Categoria</label>
+        <input id="categoria" name="categoria" required maxlength="60" autocomplete="off"
+               list="categorias-usadas" aria-describedby="dica-categoria">
+        <datalist id="categorias-usadas"></datalist>
+        <p id="dica-categoria" class="dica-do-campo">Escolha uma já usada ou digite uma nova.</p>
+        <p id="erro-categoria" class="erro-do-campo"></p>
+      </div>
+
+      <div class="campo" data-campo="codigo_interno">
+        <label for="codigo_interno">Código interno</label>
+        <input id="codigo_interno" name="codigo_interno" required maxlength="30" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false"
+               aria-describedby="dica-codigo">
+        <p id="dica-codigo" class="dica-do-campo">Ex.: CAB-001. Letras sem acento, números e . _ - /</p>
+        <p id="erro-codigo_interno" class="erro-do-campo"></p>
+      </div>
+
+      <div class="campo" data-campo="ean">
+        <label for="ean">Código de barras (EAN) <span class="opcional">opcional</span></label>
+        <input id="ean" name="ean" maxlength="14" inputmode="numeric" autocomplete="off"
+               autocorrect="off" spellcheck="false" aria-describedby="dica-ean">
+        <p id="dica-ean" class="dica-do-campo">8, 12, 13 ou 14 números.</p>
+        <p id="erro-ean" class="erro-do-campo"></p>
+      </div>
+
+      <div class="campos-lado-a-lado">
+        <div class="campo" data-campo="custo_centavos">
+          <label for="custo">Custo (R$)</label>
+          <input id="custo" name="custo" required inputmode="decimal" autocomplete="off"
+                 placeholder="0,00" aria-describedby="dica-dinheiro">
+          <p id="erro-custo_centavos" class="erro-do-campo"></p>
+        </div>
+        <div class="campo" data-campo="preco_venda_centavos">
+          <label for="preco_venda">Preço de venda (R$)</label>
+          <input id="preco_venda" name="preco_venda" required inputmode="decimal" autocomplete="off"
+                 placeholder="0,00" aria-describedby="dica-dinheiro">
+          <p id="erro-preco_venda_centavos" class="erro-do-campo"></p>
+        </div>
+      </div>
+      <p id="dica-dinheiro" class="dica-do-campo">Use vírgula para os centavos. Ex.: 12,50</p>
+
+      <div class="campo" data-campo="estoque_minimo">
+        <label for="estoque_minimo">Estoque mínimo</label>
+        <input id="estoque_minimo" name="estoque_minimo" type="number" required min="0" step="1"
+               inputmode="numeric" autocomplete="off" aria-describedby="dica-minimo">
+        <p id="dica-minimo" class="dica-do-campo">Abaixo disso, o produto aparece nos alertas de reposição.</p>
+        <p id="erro-estoque_minimo" class="erro-do-campo"></p>
+      </div>
+
+      <!-- Só na edição: -->
+      <div id="parte-da-edicao" hidden>
+        <p class="dica-do-campo">Estoque atual: <strong id="estoque-atual"></strong> (muda só por movimentações).</p>
+        <div class="campo-caixa" data-campo="ativo">
+          <input id="ativo" name="ativo" type="checkbox">
+          <label for="ativo">Produto ativo</label>
+          <p id="erro-ativo" class="erro-do-campo"></p>
+        </div>
+        <p class="dica-do-campo">Desativado, ele sai das listas de estoque e não recebe movimentações. O histórico continua guardado.</p>
+      </div>
+
+      <div class="botoes-do-dialogo">
+        <!-- type="button": não envia o formulário (assim o Enter num campo aciona o Salvar, nunca o Cancelar). -->
+        <button id="botao-cancelar" class="botao botao-secundario" type="button">Cancelar</button>
+        <button id="botao-salvar" class="botao" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

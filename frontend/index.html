@@ -11,6 +11,10 @@
 <body>
   <header class="topo">
     <a class="marca" href="/">Controle de Estoque</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/" aria-current="page">Início</a>
+      <a href="/produtos.html">Produtos</a>
+    </nav>
     <div class="usuario" data-so-com-login hidden>
       <span data-nome-do-usuario></span>
       <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
@@ -22,7 +26,7 @@
   <!-- hidden + data-so-com-login: só aparece depois que o login é confirmado (veja js/pagina.js). -->
   <main class="conteudo" data-so-com-login hidden>
     <h1>Olá, <span data-nome-do-usuario></span>!</h1>
-    <p>As telas de produtos, movimentações, estoque e relatório chegam nas próximas etapas.</p>
+    <p>Comece pelo <a href="/produtos.html">cadastro de produtos</a>. As telas de movimentações, estoque e relatório chegam nas próximas etapas.</p>
   </main>
 </body>
 </html>
