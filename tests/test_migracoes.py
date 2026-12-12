@@ -46,10 +46,10 @@ def test_upgrade_cria_e_downgrade_apaga_as_tabelas(url_banco_temporario):
     engine = criar_engine(url_banco_temporario)
 
     command.upgrade(config, "head")
-    assert {"usuarios", "produtos"} <= set(inspect(engine).get_table_names())
+    assert {"usuarios", "produtos", "movimentacoes"} <= set(inspect(engine).get_table_names())
 
     command.downgrade(config, "base")
-    assert {"usuarios", "produtos"}.isdisjoint(inspect(engine).get_table_names())
+    assert {"usuarios", "produtos", "movimentacoes"}.isdisjoint(inspect(engine).get_table_names())
 
     engine.dispose()
 
@@ -127,3 +127,98 @@ def test_sql_do_postgresql_tem_as_regras_de_valores_nao_negativos():
         "CONSTRAINT ck_produtos_estoque_atual_nao_negativo CHECK (estoque_atual >= 0)",
     ]:
         assert regra in sql
+
+
+def test_sql_do_postgresql_tem_as_regras_das_movimentacoes():
+    saida_sql = io.StringIO()
+    config = criar_config_alembic("postgresql+psycopg://usuario:senha@localhost/banco", saida_sql)
+
+    command.upgrade(config, "head", sql=True)
+
+    sql = saida_sql.getvalue()
+    for regra in [
+        "ck_movimentacoes_sinal_da_quantidade",
+        "ck_movimentacoes_motivo_so_em_perda",
+        "ck_movimentacoes_observacao_obrigatoria",
+        "ck_movimentacoes_observacao_nao_vazia",
+        "ck_movimentacoes_correcao_so_em_ajuste",
+        "ck_movimentacoes_custo_nao_negativo",
+        "ck_movimentacoes_preco_nao_negativo",
+        "ck_movimentacoes_estoque_apos_nao_negativo",
+        "ck_movimentacoes_tipo_valido",
+        "ck_movimentacoes_motivo_perda_valido",
+        "fk_movimentacoes_produto_id_produtos",
+        "fk_movimentacoes_usuario_id_usuarios",
+    ]:
+        assert f"CONSTRAINT {regra}" in sql
+    assert "ON DELETE RESTRICT" in sql
+
+
+def test_migracoes_criam_os_triggers_que_barram_mudancas(url_banco_temporario):
+    command.upgrade(criar_config_alembic(url_banco_temporario), "head")
+    engine = criar_engine(url_banco_temporario)
+
+    with engine.connect() as conexao:
+        triggers = conexao.exec_driver_sql(
+            "SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name"
+        ).scalars().all()
+
+    engine.dispose()
+    assert triggers == ["movimentacoes_impedir_alteracao", "movimentacoes_impedir_exclusao"]
+
+
+def test_downgrade_funciona_com_ajuste_apontando_para_outra_movimentacao(url_banco_temporario):
+    config = criar_config_alembic(url_banco_temporario)
+    command.upgrade(config, "head")
+    engine = criar_engine(url_banco_temporario)
+    with engine.begin() as conexao:
+        conexao.exec_driver_sql(
+            "INSERT INTO usuarios (id, nome_usuario, nome, senha_hash, criado_em)"
+            " VALUES (1, 'maria', 'Maria', 'hash', '2026-01-01')"
+        )
+        conexao.exec_driver_sql(
+            "INSERT INTO produtos (id, nome, categoria, codigo_interno, custo_centavos,"
+            " preco_venda_centavos, estoque_atual, criado_em, atualizado_em)"
+            " VALUES (1, 'Cabo', 'Cabos', 'CAB-001', 850, 1990, 5, '2026-01-01', '2026-01-01')"
+        )
+        conexao.exec_driver_sql(
+            "INSERT INTO movimentacoes (id, produto_id, tipo, quantidade, custo_unitario_centavos,"
+            " preco_unitario_centavos, estoque_apos, usuario_id, criado_em)"
+            " VALUES (1, 1, 'entrada', 10, 850, 1990, 10, 1, '2026-01-01')"
+        )
+        conexao.exec_driver_sql(
+            "INSERT INTO movimentacoes (id, produto_id, tipo, quantidade, observacao,"
+            " movimentacao_corrigida_id, custo_unitario_centavos, preco_unitario_centavos,"
+            " estoque_apos, usuario_id, criado_em)"
+            " VALUES (2, 1, 'ajuste', -5, 'Eram 5', 1, 850, 1990, 5, 1, '2026-01-02')"
+        )
+    engine.dispose()
+
+    command.downgrade(config, "base")  # não pode dar erro
+
+    engine = criar_engine(url_banco_temporario)
+    assert inspect(engine).get_table_names() == ["alembic_version"]
+    engine.dispose()
+
+
+def test_sql_do_postgresql_cria_os_triggers_que_barram_mudancas():
+    saida_sql = io.StringIO()
+    config = criar_config_alembic("postgresql+psycopg://usuario:senha@localhost/banco", saida_sql)
+
+    command.upgrade(config, "head", sql=True)
+
+    sql = saida_sql.getvalue()
+    assert "CREATE FUNCTION movimentacoes_impedir_mudanca() RETURNS trigger" in sql
+    assert "BEFORE UPDATE OR DELETE ON movimentacoes" in sql
+    assert "FOR EACH ROW EXECUTE FUNCTION movimentacoes_impedir_mudanca()" in sql
+
+
+def test_sql_do_postgresql_do_downgrade_apaga_triggers_e_funcao():
+    saida_sql = io.StringIO()
+    config = criar_config_alembic("postgresql+psycopg://usuario:senha@localhost/banco", saida_sql)
+
+    command.downgrade(config, "head:base", sql=True)
+
+    sql = saida_sql.getvalue()
+    assert "DROP TRIGGER IF EXISTS movimentacoes_impedir_mudanca ON movimentacoes" in sql
+    assert "DROP FUNCTION IF EXISTS movimentacoes_impedir_mudanca()" in sql

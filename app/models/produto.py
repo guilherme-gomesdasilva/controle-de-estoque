@@ -6,7 +6,7 @@ from sqlalchemy import CheckConstraint, String, true
 from sqlalchemy.orm import Mapped, mapped_column, validates
 
 from app.models.base import Base
-from app.models.tipos import DataHoraUTC, agora_utc
+from app.models.tipos import DataHoraUTC, agora_utc, exigir_inteiro
 
 
 class Produto(Base):
@@ -50,18 +50,7 @@ class Produto(Base):
 
     @validates("custo_centavos", "preco_venda_centavos", "estoque_minimo", "estoque_atual")
     def _validar_numero_inteiro(self, campo: str, valor: object) -> int:
-        """Só aceita números inteiros nos campos de dinheiro e de estoque.
-
-        Por quê? O SQLite aceitaria gravar 1.5 numa coluna de inteiros
-        ("um centavo e meio", "meia unidade"). O PostgreSQL recusaria,
-        mas é melhor barrar aqui, igual para os dois bancos.
-        """
-        # bool é um tipo de int no Python (True vale 1), por isso a recusa explícita.
-        if not isinstance(valor, int) or isinstance(valor, bool):
-            raise TypeError(
-                f"{campo} deve ser um número inteiro (dinheiro em centavos, estoque em unidades)."
-            )
-        return valor
+        return exigir_inteiro(campo, valor)
 
     @property
     def abaixo_do_minimo(self) -> bool:

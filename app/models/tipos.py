@@ -37,3 +37,16 @@ class DataHoraUTC(TypeDecorator):
         if valor.tzinfo is None:  # caso do SQLite
             return valor.replace(tzinfo=UTC)
         return valor.astimezone(UTC)
+
+
+def exigir_inteiro(campo: str, valor: object) -> int:
+    """Recusa o que não for número inteiro (usado nos campos de dinheiro e estoque).
+
+    Por quê? O SQLite aceitaria gravar 1.5 numa coluna de inteiros
+    ("um centavo e meio", "meia unidade"). O PostgreSQL recusaria,
+    mas é melhor barrar antes, igual para os dois bancos.
+    """
+    # bool é um tipo de int no Python (True vale 1), por isso a recusa explícita.
+    if not isinstance(valor, int) or isinstance(valor, bool):
+        raise TypeError(f"{campo} deve ser um número inteiro (dinheiro em centavos, estoque em unidades).")
+    return valor
