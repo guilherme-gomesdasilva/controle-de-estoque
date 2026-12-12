@@ -5,6 +5,8 @@
 # --- Aplicação ---
 fastapi==0.167.0           # framework web da API
 pydantic==2.14.4           # validação de dados (já vem com o FastAPI; fixado aqui de propósito)
+pydantic-settings==2.16.4  # lê as configurações do arquivo .env
+sqlalchemy==2.1.10         # acesso ao banco de dados (ORM)
 uvicorn[standard]==0.56.0  # servidor que roda a aplicação
 
 # --- Testes ---

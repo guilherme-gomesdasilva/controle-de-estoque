@@ -33,8 +33,9 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # 3. Criar o arquivo de configuração a partir do modelo
-#    (ainda não é usado; a aplicação passa a lê-lo na tarefa de configuração)
 Copy-Item .env.example .env
+#    Gere uma chave secreta e cole no .env, na linha SECRET_KEY=
+python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 # 4. Rodar os testes
 pytest -v

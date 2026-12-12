@@ -6,7 +6,12 @@ Para rodar:  uvicorn app.main:app --reload
 
 from fastapi import FastAPI
 
+from app.config import obter_configuracoes
 from app.routers import saude
+
+# Lê as configurações já na inicialização: se o .env estiver errado
+# (por exemplo, sem SECRET_KEY), o servidor nem sobe e mostra o motivo.
+obter_configuracoes()
 
 app = FastAPI(
     title="Controle de Estoque",
