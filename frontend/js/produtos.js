@@ -2,6 +2,7 @@
 
 import { chamarApi } from "./api.js";
 import { centavosParaTexto, formatarReais, reaisParaCentavos } from "./dinheiro.js";
+import { celula, texto } from "./elementos.js";
 import { limparErros, marcarCampo, mostrarErrosNosCampos } from "./formulario.js";
 import { iniciarPaginaProtegida, mostrarMensagem } from "./pagina.js";
 
@@ -97,21 +98,6 @@ function linhaDoProduto(produto) {
     acoes,
   );
   return linha;
-}
-
-function celula(rotulo, conteudo) {
-  const td = document.createElement("td");
-  // No celular, a tabela vira cartões sem cabeçalho: este rótulo ("Preço: ")
-  // aparece antes do valor. Em tela larga, o CSS o esconde (o cabeçalho já diz).
-  td.append(texto("span", `${rotulo}: `, "rotulo-celular"), conteudo);
-  return td;
-}
-
-function texto(tag, conteudo, classe = "") {
-  const elemento = document.createElement(tag);
-  elemento.textContent = conteudo;
-  if (classe) elemento.className = classe;
-  return elemento;
 }
 
 async function carregarCategorias() {

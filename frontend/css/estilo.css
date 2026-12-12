@@ -476,3 +476,96 @@ dialog:modal {
   gap: 0.75rem;
   margin-block-start: 1.5rem;
 }
+
+/* --- Formulário em cartão (tela de movimentações) --- */
+.cartao-formulario {
+  max-width: 36rem;
+  padding: 1.5rem;
+  margin-block-end: 2rem;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-block: 0 var(--espaco);
+}
+
+/* Grupo de opções (botões de rádio), com área de toque grande. */
+.grupo-de-opcoes {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.grupo-de-opcoes legend {
+  font-weight: 600;
+  padding: 0;
+  margin-block-end: 0.25rem;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.opcao input {
+  width: 1.1rem;
+  min-height: 1.1rem;
+  margin: 0;
+  accent-color: var(--cor-principal);
+}
+
+/* Opção escolhida: borda e fundo (não só a bolinha marcada). */
+.opcao:has(input:checked) {
+  border-color: var(--cor-principal);
+  border-width: 2px;
+  background: #e8f0fe;
+  font-weight: 600;
+}
+
+.opcao:has(input:focus-visible) {
+  outline: 3px solid var(--cor-principal);
+  outline-offset: 2px;
+}
+
+.opcao input:focus-visible {
+  outline: none; /* o contorno fica na opção inteira (regra acima) */
+}
+
+.grupo-de-opcoes:has([aria-invalid="true"]) .opcao {
+  border-color: var(--cor-erro);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.sem-quebra {
+  white-space: nowrap;
+}
+
+.valor-positivo {
+  color: #146c2e;
+  font-weight: 600;
+}
+
+.valor-negativo {
+  color: var(--cor-erro);
+  font-weight: 600;
+}

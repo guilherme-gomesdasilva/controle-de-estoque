@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movimentações · Controle de Estoque</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <script type="module" src="/js/movimentacoes.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Controle de Estoque</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/">Início</a>
+      <a href="/produtos.html">Produtos</a>
+      <a href="/movimentacoes.html" aria-current="page">Movimentações</a>
+    </nav>
+    <div class="usuario" data-so-com-login hidden>
+      <span data-nome-do-usuario></span>
+      <button id="botao-sair" class="botao botao-secundario" type="button">Sair</button>
+    </div>
+  </header>
+
+  <p id="aviso-da-pagina" class="aviso aviso-erro conteudo" role="alert"></p>
+
+  <main class="conteudo" data-so-com-login hidden>
+    <h1>Registrar movimentação</h1>
+
+    <p id="aviso-de-sucesso" class="aviso aviso-sucesso" role="status"></p>
+
+    <form id="formulario-movimentacao" class="cartao-formulario" novalidate>
+      <p id="aviso-do-formulario" class="aviso aviso-erro" role="alert"></p>
+
+      <!-- Produto: a busca filtra a lista logo abaixo. Um leitor de código de
+           barras "digita" o código e aperta Enter: o produto já é escolhido. -->
+      <div class="campo">
+        <label for="busca-produto">Buscar produto</label>
+        <input id="busca-produto" type="search" autocomplete="off" autocorrect="off" spellcheck="false"
+               enterkeyhint="search" aria-describedby="dica-busca" aria-controls="produto_id">
+        <p id="dica-busca" class="dica-do-campo">Nome, código interno ou código de barras. Com um só resultado, Enter escolhe.</p>
+      </div>
+
+      <div class="campo" data-campo="produto_id">
+        <label for="produto_id">Produto</label>
+        <select id="produto_id" name="produto_id" required>
+          <option value="" disabled selected>Escolha o produto…</option>
+        </select>
+        <p id="estoque-do-produto" class="dica-do-campo" aria-live="polite"></p>
+        <p id="erro-produto_id" class="erro-do-campo"></p>
+      </div>
+
+      <fieldset class="grupo-de-opcoes" data-campo="tipo">
+        <legend>Tipo</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="tipo" value="entrada" checked> Entrada</label>
+          <label class="opcao"><input type="radio" name="tipo" value="saida"> Saída</label>
+          <label class="opcao"><input type="radio" name="tipo" value="perda"> Perda</label>
+          <label class="opcao"><input type="radio" name="tipo" value="ajuste"> Ajuste</label>
+        </div>
+        <p id="explicacao-do-tipo" class="dica-do-campo"></p>
+        <p id="erro-tipo" class="erro-do-campo"></p>
+      </fieldset>
+
+      <!-- Só no ajuste: -->
+      <fieldset id="parte-do-ajuste" class="grupo-de-opcoes" hidden>
+        <legend>O ajuste vai</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="direcao" value="aumentar" checked> Aumentar o estoque</label>
+          <label class="opcao"><input type="radio" name="direcao" value="diminuir"> Diminuir o estoque</label>
+        </div>
+      </fieldset>
+
+      <div class="campo" data-campo="quantidade">
+        <label for="quantidade">Quantidade</label>
+        <input id="quantidade" name="quantidade" type="number" required min="1" step="1"
+               inputmode="numeric" autocomplete="off">
+        <p id="erro-quantidade" class="erro-do-campo"></p>
+      </div>
+
+      <!-- Só na perda: -->
+      <fieldset id="parte-da-perda" class="grupo-de-opcoes" data-campo="motivo_perda" hidden>
+        <legend>Motivo da perda</legend>
+        <div class="opcoes">
+          <label class="opcao"><input type="radio" name="motivo_perda" value="defeito"> Defeito</label>
+          <label class="opcao"><input type="radio" name="motivo_perda" value="quebra"> Quebra</label>
+          <label class="opcao"><input type="radio" name="motivo_perda" value="furto"> Furto</label>
+          <label class="opcao"><input type="radio" name="motivo_perda" value="vencimento"> Vencimento</label>
+          <label class="opcao"><input type="radio" name="motivo_perda" value="outro"> Outro</label>
+        </div>
+        <p id="erro-motivo_perda" class="erro-do-campo"></p>
+      </fieldset>
+
+      <div class="campo" data-campo="observacao">
+        <label for="observacao">Observação <span id="observacao-obrigatoria" class="opcional">opcional</span></label>
+        <textarea id="observacao" name="observacao" rows="3" maxlength="500"></textarea>
+        <p id="erro-observacao" class="erro-do-campo"></p>
+      </div>
+
+      <!-- Só no ajuste: -->
+      <div id="parte-da-correcao" class="campo" data-campo="movimentacao_corrigida_id" hidden>
+        <label for="movimentacao_corrigida_id">Corrige a movimentação nº <span class="opcional">opcional</span></label>
+        <input id="movimentacao_corrigida_id" name="movimentacao_corrigida_id" type="number" min="1" step="1"
+               inputmode="numeric" autocomplete="off" aria-describedby="dica-correcao">
+        <p id="dica-correcao" class="dica-do-campo">Se este ajuste corrige um lançamento errado, informe o nº dele (veja a lista abaixo).</p>
+        <p id="erro-movimentacao_corrigida_id" class="erro-do-campo"></p>
+      </div>
+
+      <button id="botao-registrar" class="botao" type="submit">Registrar</button>
+    </form>
+
+    <h2 id="titulo-recentes">Últimas movimentações</h2>
+    <p id="recentes-vazio" class="lista-vazia" hidden>Nenhuma movimentação registrada ainda.</p>
+    <div class="tabela-com-rolagem" tabindex="0" role="region" aria-labelledby="titulo-recentes">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Nº</th>
+            <th scope="col">Quando</th>
+            <th scope="col">Produto</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Quantidade</th>
+            <th scope="col">Estoque após</th>
+            <th scope="col">Feita por</th>
+            <th scope="col">Detalhes</th>
+          </tr>
+        </thead>
+        <tbody id="recentes"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

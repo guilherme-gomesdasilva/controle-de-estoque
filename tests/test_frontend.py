@@ -25,6 +25,10 @@ from app.main import PASTA_FRONTEND
         ("/js/produtos.js", "javascript"),
         ("/js/dinheiro.js", "javascript"),
         ("/js/formulario.js", "javascript"),
+        ("/movimentacoes.html", "text/html"),
+        ("/js/movimentacoes.js", "javascript"),
+        ("/js/textos.js", "javascript"),
+        ("/js/elementos.js", "javascript"),
     ],
 )
 def test_arquivos_do_frontend_sao_servidos(cliente, caminho, tipo):
@@ -107,7 +111,7 @@ def test_paginas_nao_tem_javascript_embutido():
 
 
 def test_paginas_internas_tem_menu_com_a_pagina_atual_marcada(cliente):
-    for caminho in ("/", "/produtos.html"):
+    for caminho in ("/", "/produtos.html", "/movimentacoes.html"):
         html = cliente.get(caminho).text
         links_atuais = [link for link in re.findall(r"<a\b[^>]*>", html) if 'aria-current="page"' in link]
         assert len(links_atuais) == 1, caminho

@@ -36,20 +36,23 @@ export function mostrarErrosNosCampos(formulario, erros) {
 
 /** Mostra (ou apaga, com texto vazio) o erro de um campo. */
 export function marcarCampo(elementoDoCampo, mensagem) {
-  const entrada = elementoDoCampo.querySelector("input, select, textarea");
   const erro = elementoDoCampo.querySelector(".erro-do-campo");
   erro.textContent = mensagem;
-  // aria-invalid + aria-describedby: o leitor de tela diz que o campo tem
-  // erro e lê a mensagem quando o cursor chega nele.
-  entrada.setAttribute("aria-invalid", String(Boolean(mensagem)));
-  const descricoes = (entrada.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== erro.id);
-  if (mensagem) {
-    descricoes.push(erro.id);
-  }
-  if (descricoes.length) {
-    entrada.setAttribute("aria-describedby", descricoes.join(" "));
-  } else {
-    entrada.removeAttribute("aria-describedby");
+  // Normalmente há uma entrada só; num grupo de opções (rádios), todas são
+  // marcadas, para o leitor de tela avisar o erro em qualquer uma delas.
+  for (const entrada of elementoDoCampo.querySelectorAll("input, select, textarea")) {
+    // aria-invalid + aria-describedby: o leitor de tela diz que o campo tem
+    // erro e lê a mensagem quando o cursor chega nele.
+    entrada.setAttribute("aria-invalid", String(Boolean(mensagem)));
+    const descricoes = (entrada.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== erro.id);
+    if (mensagem) {
+      descricoes.push(erro.id);
+    }
+    if (descricoes.length) {
+      entrada.setAttribute("aria-describedby", descricoes.join(" "));
+    } else {
+      entrada.removeAttribute("aria-describedby");
+    }
   }
 }
 
