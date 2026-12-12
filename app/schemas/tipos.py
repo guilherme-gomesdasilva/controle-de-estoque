@@ -7,26 +7,34 @@ from typing import Annotated
 from pydantic import AfterValidator, Field, StringConstraints
 
 
-def _recusar_caractere_nulo(valor: str) -> str:
-    # O caractere nulo (\x00) é invisível e o PostgreSQL não aceita gravá-lo
-    # nem procurá-lo em textos: sem esta checagem, a API responderia erro 500.
-    if "\x00" in valor:
+# Caracteres de controle invisíveis (códigos 0 a 31), menos tabulação (\t),
+# quebra de linha (\n) e retorno (\r), que aparecem em textos de verdade.
+# Por que recusar:
+# - o caractere nulo (\x00): o PostgreSQL não aceita gravá-lo nem procurá-lo
+#   (sem esta checagem, a API responderia erro 500);
+# - os outros: ninguém os digita de propósito, e o Excel os proíbe (o
+#   relatório do mês teria que trocá-los por "�").
+CARACTERES_INVISIVEIS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _recusar_caracteres_invisiveis(valor: str) -> str:
+    if CARACTERES_INVISIVEIS.search(valor):
         raise ValueError("contém um caractere inválido")
     return valor
 
 
 # Use Texto no lugar de str em tudo que vem de quem usa a API (corpo ou filtros).
-Texto = Annotated[str, AfterValidator(_recusar_caractere_nulo)]
+Texto = Annotated[str, AfterValidator(_recusar_caracteres_invisiveis)]
 
 
 def texto_com_limite(maximo: int):
-    """Texto (sem caractere nulo) com no máximo `maximo` caracteres.
+    """Texto (sem caracteres invisíveis) com no máximo `maximo` caracteres.
 
     Use em campos opcionais, como `observacao: texto_com_limite(500) | None = None`.
     (Em campos opcionais, um Field(max_length=...) solto daria uma mensagem de
     erro genérica; aqui o limite fica no próprio texto.)
     """
-    return Annotated[str, StringConstraints(max_length=maximo), AfterValidator(_recusar_caractere_nulo)]
+    return Annotated[str, StringConstraints(max_length=maximo), AfterValidator(_recusar_caracteres_invisiveis)]
 
 
 # --- Ids -----------------------------------------------------------------

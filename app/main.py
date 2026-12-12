@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 
 from app.config import obter_configuracoes
 from app.erros import tratar_erro_de_validacao
-from app.routers import auth, estoque, movimentacoes, produtos, saude
+from app.routers import auth, estoque, movimentacoes, produtos, relatorios, saude
 
 # Lê as configurações já na inicialização: se o .env estiver errado
 # (por exemplo, sem SECRET_KEY), o servidor nem sobe e mostra o motivo.
@@ -29,3 +29,4 @@ app.include_router(auth.router)
 app.include_router(produtos.router)
 app.include_router(movimentacoes.router)
 app.include_router(estoque.router)
+app.include_router(relatorios.router)

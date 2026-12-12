@@ -117,6 +117,7 @@ def test_regras_do_servico_respondem_422_em_portugues(cliente_logado, produto, t
         ("quantidade", 2.5, "quantidade: deve ser um número inteiro"),
         ("observacao", "x" * 501, "observacao: deve ter no máximo 500 caracteres"),
         ("observacao", "Caiu\x00", "observacao: contém um caractere inválido"),
+        ("observacao", "Caiu\x0b", "observacao: contém um caractere inválido"),
         ("produto_id", 2**31, "produto_id: deve ser menor ou igual a 2147483647"),
         ("movimentacao_corrigida_id", 2**31, "movimentacao_corrigida_id: deve ser menor ou igual a 2147483647"),
         # Quem fez e quando são definidos pelo servidor, nunca pela tela.
@@ -281,3 +282,10 @@ def test_mesmo_horario_nao_repete_nem_some_entre_paginas(cliente_logado, sessao,
 
     # Empate no horário: desempata pelo id (o maior, mais recente, primeiro).
     assert pagina_1 + pagina_2 == sorted((m.id for m in criadas), reverse=True)
+
+
+def test_observacao_aceita_tabulacao_e_varias_linhas(cliente_logado, produto):
+    resposta = registrar(cliente_logado, produto.id, "ajuste", 1, observacao="Contagem:\n\tprateleira 2\r\n\tok")
+
+    assert resposta.status_code == 201
+    assert resposta.json()["observacao"] == "Contagem:\n\tprateleira 2\r\n\tok"

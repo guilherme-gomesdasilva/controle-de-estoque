@@ -11,6 +11,7 @@ alembic==1.20.1            # migrações: versiona as mudanças na estrutura do 
 psycopg[binary]==3.3.10    # driver do PostgreSQL (produção/Supabase)
 pwdlib[argon2]==0.4.2      # hash de senha com Argon2
 pyjwt==2.15.1              # token de sessão assinado (JWT)
+openpyxl==3.1.5            # gera o relatório do mês em Excel (.xlsx)
 tzdata==2026.6             # tabela de fusos horários (o Windows não traz uma para o Python)
 uvicorn[standard]==0.56.0  # servidor que roda a aplicação
 

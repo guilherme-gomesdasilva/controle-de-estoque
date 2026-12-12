@@ -311,6 +311,7 @@ def test_edicao_de_produto_inexistente_responde_404(cliente_logado):
         # Caractere nulo: o PostgreSQL não aceita.
         ("nome", "Cabo\x00USB", "nome: contém um caractere inválido"),
         ("categoria", "Cabos\x00", "categoria: contém um caractere inválido"),
+        ("nome", "Cabo\x0bUSB", "nome: contém um caractere inválido"),
     ],
 )
 def test_cadastro_recusa_caracteres_especiais_problematicos(cliente_logado, campo, valor, mensagem):
