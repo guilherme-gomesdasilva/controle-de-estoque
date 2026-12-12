@@ -1,26 +1,49 @@
 # Controle de Estoque
 
+[![Testes](https://github.com/guilherme-gomesdasilva/controle-de-estoque/actions/workflows/testes.yml/badge.svg)](https://github.com/guilherme-gomesdasilva/controle-de-estoque/actions/workflows/testes.yml)
+
 Sistema web de controle de estoque para pequenas lojas de **informática,
-celulares e assistência técnica**.
+celulares e assistência técnica**. Projeto de portfólio, feito para ser
+simples de ler e de rodar.
 
-> 🚧 **Em construção — versão 1.** No momento só existe a base do projeto
-> e a rota de saúde (`/saude`).
+> **Versão 1 em fase final.** Todas as telas e regras da versão 1 estão
+> prontas e testadas. Falta só o README final, com as capturas de tela.
 
-## O que a versão 1 vai fazer
+## O que o sistema faz
 
-- Login com usuário e senha (senha guardada só como hash)
-- Cadastro de produtos (nome, categoria, código interno, EAN, custo, preço, estoque mínimo)
-- Movimentações de entrada, saída e perda (com motivo), registrando quem fez e quando
-- Estoque atual de cada produto, com alerta abaixo do mínimo
-- Histórico de movimentações com filtros
-- Relatório mensal em Excel
+- **Login** com usuário e senha (a senha é guardada só como hash Argon2).
+- **Produtos:** cadastro com nome, categoria, código interno, código de
+  barras (EAN, opcional), custo, preço de venda e estoque mínimo. Produtos não
+  são apagados, só desativados.
+- **Movimentações:** entrada, saída, perda (com motivo: defeito, quebra,
+  furto, vencimento ou outro) e ajuste. Cada uma guarda quem fez e quando.
+- **Estoque atual** de cada produto, com a lista do que precisa ser reposto.
+- **Histórico** de movimentações, com filtros por período, produto e tipo.
+- **Relatório do mês** em Excel: resumo por produto, todas as movimentações
+  e as perdas por motivo.
+
+### Telas
+
+| Tela | O que tem |
+|---|---|
+| Login | Entrada com usuário e senha |
+| Produtos | Lista com busca e filtro, cadastro e edição |
+| Movimentações | Registro com busca por nome, código ou código de barras (funciona com leitor de código de barras) e as últimas movimentações |
+| Estoque | O que repor (zerados primeiro) e o estoque de todos os produtos |
+| Histórico | Movimentações com filtros e páginas; os filtros ficam no endereço da página |
+| Relatório | Escolha do mês e download da planilha |
+
+As telas funcionam no computador e no celular.
 
 ## Tecnologias
 
 - **Backend:** Python 3.15, FastAPI, Pydantic, SQLAlchemy 2, Alembic
-- **Banco:** SQLite (desenvolvimento) e PostgreSQL/Supabase (produção)
-- **Frontend:** HTML, CSS e JavaScript puros (sem framework, sem build)
-- **Testes:** pytest
+- **Banco:** SQLite no computador e PostgreSQL (Supabase) em produção; a troca
+  é feita só pela variável `DATABASE_URL`
+- **Frontend:** HTML, CSS e JavaScript puros (sem framework e sem build),
+  servidos pelo próprio FastAPI
+- **Relatório:** openpyxl
+- **Testes:** pytest, rodando no SQLite e no PostgreSQL a cada push (GitHub Actions)
 
 ## Como rodar (Windows / PowerShell)
 
@@ -43,17 +66,12 @@ alembic upgrade head
 # 5. Criar o primeiro usuário (pergunta login, nome e senha)
 python -m app.scripts.criar_usuario
 
-# 6. Rodar os testes
-pytest -v
-
-# 7. Subir o servidor
+# 6. Subir o servidor
 uvicorn app.main:app --reload
 ```
 
-Depois abra:
-
-- http://127.0.0.1:8000/saude → deve mostrar `{"ok":true}`
-- http://127.0.0.1:8000/docs → documentação automática da API
+Depois abra http://127.0.0.1:8000 e entre com o usuário criado no passo 5.
+A documentação automática da API fica em http://127.0.0.1:8000/docs.
 
 > Se o PowerShell bloquear o `Activate.ps1`, você tem duas opções:
 > - liberar só para a janela atual do terminal:
@@ -61,11 +79,84 @@ Depois abra:
 > - ou não ativar e chamar o Python da `.venv` diretamente:
 >   `.\.venv\Scripts\python.exe -m pytest -v`
 
+## Testes
+
+```powershell
+# No SQLite (padrão, não precisa instalar nada)
+pytest -v
+```
+
+A mesma suíte também roda num **PostgreSQL**, que é o banco de produção.
+Assim dá para conferir o que o SQLite não mostra, como duas vendas do último
+item ao mesmo tempo. Com o Docker:
+
+```powershell
+# Um PostgreSQL descartável, só para testes
+docker run -d --name estoque-pg-teste -e POSTGRES_USER=estoque `
+  -e POSTGRES_PASSWORD=senha-so-de-teste -e POSTGRES_DB=estoque_teste `
+  -p 127.0.0.1:5433:5432 postgres:17
+
+$env:TESTE_DATABASE_URL = "postgresql+psycopg://estoque:senha-so-de-teste@127.0.0.1:5433/estoque_teste"
+pytest -v
+```
+
+> Os testes **apagam e recriam** o banco indicado em `TESTE_DATABASE_URL`.
+> Por segurança, eles só aceitam bancos cujo nome termina em `_teste`.
+
+O GitHub Actions (`.github/workflows/testes.yml`) roda as duas versões a cada push.
+
+## Produção (Supabase)
+
+Basta apontar o `DATABASE_URL` para o PostgreSQL do Supabase e rodar
+`alembic upgrade head`. O passo a passo para montar o endereço está
+comentado no `.env.example`. Em produção, mantenha `COOKIE_SEGURO=true` (o
+cookie de login só trafega por HTTPS).
+
+## Estrutura
+
+```
+app/
+  routers/    rotas da API (finas: recebem, chamam o serviço, respondem)
+  services/   regras de negócio (movimentações, estoque, relatório)
+  models/     tabelas do banco (SQLAlchemy)
+  schemas/    formato de entrada e saída da API (Pydantic)
+  scripts/    criar_usuario
+alembic/      migrações do banco
+frontend/     páginas HTML, CSS e um arquivo JavaScript por tela
+tests/        testes (pytest)
+```
+
 ## Decisões do projeto
 
 - **Dinheiro em centavos (número inteiro).** `float` causa erros de
-  arredondamento (`0.1 + 0.2` dá `0.30000000000000004`).
-- **Estoque nunca negativo.** Uma saída ou perda maior que o estoque é bloqueada
-  com uma mensagem clara.
-- **Movimentações não são apagadas.** Um erro é corrigido com uma movimentação
-  de ajuste, o que mantém o histórico completo.
+  arredondamento (`0.1 + 0.2` dá `0.30000000000000004`). A tela converte
+  "12,50" para 1250 e de volta.
+- **Estoque nunca negativo, mesmo com vendas ao mesmo tempo.** O estoque muda
+  numa única instrução no banco, que soma e confere ao mesmo tempo
+  (`UPDATE ... WHERE estoque_atual + variacao >= 0`). Assim, duas vendas do
+  último item não passam juntas. Um teste no PostgreSQL faz 20 vendas
+  simultâneas para conferir isso. Uma regra `CHECK` no banco é a última barreira.
+- **Movimentações nunca são apagadas nem editadas.** Um erro é corrigido com
+  uma movimentação de ajuste, que pode apontar o lançamento que corrige. A
+  regra é garantida em duas camadas: o código recusa, e um trigger no
+  próprio banco recusa também.
+- **Preço e custo copiados para cada movimentação.** Se o preço do produto
+  mudar depois, o relatório continua mostrando o valor da época.
+- **Datas em UTC no banco; filtros e relatório no horário de Brasília.**
+  "Março" significa março no horário de Brasília, inclusive nos meses com
+  horário de verão antigo.
+- **Mudanças no banco só por migração do Alembic**, testadas no SQLite e no
+  PostgreSQL.
+- **Segurança:**
+  - login num cookie `HttpOnly` e `SameSite=Strict`, que o JavaScript não lê;
+  - cabeçalhos de segurança (CSP, `nosniff`);
+  - todo texto vindo do banco entra na página como texto, nunca como HTML;
+  - a planilha do Excel não executa fórmulas vindas dos dados.
+- **Textos e mensagens de erro em português**, inclusive os erros de validação da API.
+
+## Fora da versão 1
+
+Várias lojas no mesmo sistema e uso sem internet não fazem parte da v1, mas o
+projeto não fecha a porta para eles. As regras ficam em `services/`, e as
+movimentações, que só recebem inserções e guardam autor e horário, são um
+bom ponto de partida para sincronizar dados no futuro.
